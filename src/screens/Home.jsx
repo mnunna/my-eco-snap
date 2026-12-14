@@ -37,6 +37,9 @@ export default function Home({ online, copy, show, field, switchField }) {
           <path d="M2 6a1 1 0 0 1 1-1h6l2 2h10a1 1 0 0 1 1 1v11a1 1 0 0 1-1 1H3a1 1 0 0 1-1-1z" fill="#2e6b30" />
           <path d="M2 10h20v9a1 1 0 0 1-1 1H3a1 1 0 0 1-1-1z" fill="#3f8a3c" />
         </MenuButton>
+        <MenuButton label="Dashboard" onClick={() => show('dashboard')}>
+          <path d="M3 20V11h4.5v9zM9.8 20V4h4.5v16zM16.5 20v-6H21v6z" fill="#2e6b30" />
+        </MenuButton>
         <a className="menu-btn" href="/share.html">
           <span className="mi" aria-hidden="true"><svg viewBox="0 0 24 24">
             <path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h2.5v2.5H14zM17.5 17.5H20V20h-2.5z" fill="none" stroke="#2e6b30" strokeWidth="2" strokeLinejoin="round" />

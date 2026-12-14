@@ -178,3 +178,16 @@ a.menu-btn{text-decoration:none}.menu-btn:disabled{cursor:default}
 .gps-out .rm-a{margin-left:10px;vertical-align:middle}
 .j-plant .j-input:has(.gps-mini) input{padding-left:8px}
 @media(max-width:350px){.j-reptile .j-label{font-size:11.5px;gap:4px;padding-right:2px}.j-reptile .j-label img{width:30px;height:30px}}
+
+/* Dashboard */
+.tiles{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:16px 0}
+.tile{display:block;min-height:84px;border:1px solid #d8e7d6;border-radius:14px;background:#fff;color:#1d402e;padding:12px 14px;font:inherit;text-align:left}
+button.tile,button.bar-row{cursor:pointer}
+.tile b{display:block;font-size:30px;line-height:1.15}
+.tile span{font-size:14px;font-weight:650;color:#3f5c46}
+.bars{border:1px solid #d8e7d6;border-radius:14px;background:#fff;padding:14px 16px 10px;margin:14px 0}
+.bars h3{margin:0 0 6px;font-size:16px}
+.bars ul{list-style:none;margin:0;padding:0}
+.bar-row{display:block;width:100%;min-height:44px;border:0;background:none;padding:6px 0;font:inherit;font-size:15px;text-align:left;color:inherit}
+.bar-text{display:flex;justify-content:space-between;gap:8px}
+.bar{display:block;height:10px;margin-top:5px;border-radius:0 4px 4px 0;background:#267246}

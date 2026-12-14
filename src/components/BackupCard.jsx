@@ -69,6 +69,7 @@ export default function BackupCard({ total, unsafe, onChange, startBackup }) {
       {step.name === 'idle' && <>
         {total > 0 && <p><b>{unsafe ? `${unsafe} of ${count(total)} not in a backup yet` : '✓ Everything is backed up'}</b></p>}
         {unsafe > 0 && <p>Only on this device. Back up to a file to keep a copy.</p>}
+        {total > 0 && <p>📊 The file includes a spreadsheet, your photos and voice notes, ready for the lab.</p>}
         <div className="card-btns">
           {total > 0 && <button className="card-btn strong" onClick={backUp}>⬇ Back up</button>}
           <button className="card-btn" onClick={() => picker.current.click()}>⬆ Restore from a file</button>
