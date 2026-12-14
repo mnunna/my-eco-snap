@@ -13,20 +13,12 @@ import { addPosition } from '../lib/quick.js';
 import { buildRecord, emptyDraft, isUnchanged, recordToDraft, updateRecord } from '../lib/records.js';
 import { artwork, choicesFor, hasCount, locationLabel, NAME_FIELD, templates } from '../lib/templates.js';
 
-// The picture next to a label.
-function Icon({ type, number }) {
-  const { emoji } = templates[type];
-  return emoji
-    ? <span className="j-emoji" aria-hidden="true">{emoji[number]}</span>
-    : <img src={artwork(type, `i${number}.png`)} alt="" />;
-}
-
 // One labeled line of the journal. `number` picks the icon artwork.
 function Row({ type, number, label, id, invalid, children }) {
   return (
     <div className={'j-row' + (invalid ? ' invalid' : '')}>
       <label className="j-label" htmlFor={id}>
-        <Icon type={type} number={number} />
+        <img src={artwork(type, `i${number}.png`)} alt="" />
         <span>{templates[type].colon ? label + ':' : label}</span>
       </label>
       <div className="j-input">{children}</div>
@@ -156,11 +148,9 @@ function Form({ type, record, focus, online, back, replace }) {
       <button className="back" onClick={back}>← Back</button>
       {record && <p className="notice">Editing an observation from {new Date(record.createdAt).toLocaleString()}</p>}
       {form.continued && <p className="notice">Your unsaved {record ? 'changes are' : 'draft is'} back.</p>}
-      <form className={'journal j-' + type} noValidate onSubmit={save}>
+      <form className={'journal j-' + (template.look || type)} noValidate onSubmit={save}>
         <h2 className="sr-only form-title">{template.name} observation</h2>
-        {template.emoji
-          ? <div className="j-head j-plain" aria-hidden="true"><span>{template.icon}</span> {template.name} observation</div>
-          : <img className="j-head" src={artwork(type, 'head.jpg')} alt={`EcoSnap Field Journal — ${template.name} observation`} />}
+        <img className="j-head" src={artwork(type, 'head.jpg')} alt={`EcoSnap Field Journal — ${template.name} observation`} />
         <div className="j-body">
           <div className="j-main">
             <div className="j-fields">
@@ -187,19 +177,19 @@ function Form({ type, record, focus, online, back, replace }) {
                 );
               })}
             </div>
-            {!template.emoji && <img className="j-side" src={artwork(type, 'art.png')} alt="" />}
+            <img className="j-side" src={artwork(type, 'art.png')} alt="" />
           </div>
           {hasCount(type) && <Count value={draft.count} onChange={count => update({ count })} />}
           <div className="j-notes-wrap">
             <div className="j-notes">
               <label htmlFor="notes" className="j-notes-label">
-                <Icon type={type} number={5} />
+                <img src={artwork(type, 'i5.png')} alt="" />
                 <span>Field notes<span className="colon">:</span></span>
               </label>
               <textarea id="notes" rows="6" maxLength={4000} placeholder="What did you observe?" value={draft.notes}
                 onChange={e => update({ notes: e.target.value })} />
             </div>
-            {!template.emoji && <img className="j-art" src={artwork(type, 'art.png')} alt="" />}
+            <img className="j-art" src={artwork(type, 'art.png')} alt="" />
           </div>
           <FieldTools draft={draft} voice={voice} gpsMessage={gpsMessage} online={online}
             onPhotos={addPhotos} onGps={addGps}

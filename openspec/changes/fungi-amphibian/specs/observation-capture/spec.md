@@ -3,7 +3,7 @@
 ## MODIFIED Requirements
 
 ### Requirement: Illustrated templates
-The app SHALL offer six templates: Plant, Animal, Reptile, Fungi, Amphibian and Carbon Cycle. Each SHALL show its own artwork, or a plain header and emoji where there is no artwork yet, five labeled fields and a field notes box. No template SHALL ask for the habitat twice. In Field Mode the artwork and emoji next to the fields SHALL be hidden, and the template's name SHALL be shown as text.
+The app SHALL offer six templates: Plant, Animal, Reptile, Fungi, Amphibian and Carbon Cycle. Each SHALL show an illustrated header, a picture for each field, five labeled fields and a field notes box. No template SHALL ask for the habitat twice. In Field Mode the artwork SHALL be hidden, and the template's name SHALL be shown as text.
 
 #### Scenario: Choosing a template
 - **WHEN** the user taps New Observation and picks Reptile
@@ -19,7 +19,7 @@ The app SHALL offer six templates: Plant, Animal, Reptile, Fungi, Amphibian and 
 
 #### Scenario: Fungi
 - **WHEN** the user picks Fungi
-- **THEN** the form has the fields Discovery name, Location / habitat, Growing on, Nearby tree and Specimen kept
+- **THEN** the form looks like the Animal form, with the fields Discovery name, Location / habitat, Growing on, Nearby tree and Specimen kept
 
 #### Scenario: A frog that was heard
 - **WHEN** the user picks Amphibian, taps Adult, Pond edge and Heard, enters a name and saves with no signal

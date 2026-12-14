@@ -7,7 +7,7 @@ Fungi have no template, and frogs and toads only fit under Animal. Field Notes i
 - **Fungi**: Growing on, Nearby tree, Specimen kept. Based on the FunDiS collection protocol.
 - **Amphibian**: Life stage, Habitat, Seen or heard. Based on the visual encounter survey (Crump & Scott), without its timed search.
 - Both have answers to tap, a count, and a place on the dashboard and in the spreadsheet.
-- Until there is artwork, they use a plain header and emoji.
+- Both look like the other templates: they use the layout and colors of Animal, with no CSS of their own. The pictures are reused from the other templates, except the title banners, the mushrooms and the tadpole, which are new.
 - Amphibian is no longer an answer under Animal type. Observations that already say so do not change.
 
 ## Capabilities

@@ -23,7 +23,7 @@ for (const [name, fields] of Object.entries({
     await openTemplate(page, name);
     const place = fields.join().includes('Habitat') ? 'Location' : 'Location / habitat'; // never asked twice
     const colon = fields[0].endsWith(':') ? ':' : '';
-    const box = name => page.getByRole('textbox', { name, exact: true }); // as a screen reader finds it, without the emoji
+    const box = name => page.getByRole('textbox', { name, exact: true }); // as a screen reader finds it
     await box('Discovery name' + colon).fill('My find');
     await box(place + colon).fill('By the stream');
     for (const field of fields) await box(field).fill('value of ' + field);

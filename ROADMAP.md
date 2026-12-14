@@ -66,7 +66,7 @@ Each person uses their own phone, with both iPhone and Android covered:
 ## After this round
 
 - **Species reference cards.** Needs licensed photos and an expert to review the facts. Start with about 20 species.
-- **Artwork for Fungi and Amphibian.** They use a plain header and emoji until then. Each needs a header, an illustration and six icons, like the other templates.
+- **Own artwork for Fungi and Amphibian.** They use the Animal layout, and mostly pictures from the other templates. To replace one, swap the file in `public/img/tpl`.
 - **Sample collection template** (soil, water, leaf). Needs its own spreadsheet, because a sample is not a sighting.
 - **Insect template.** The enhancement list mentions insects, but V1 has no insect form. Needs new artwork.
 - **Survey forms based on published methods**, such as a butterfly transect walk. Twelve exist in an earlier prototype.

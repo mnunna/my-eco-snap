@@ -1,5 +1,5 @@
 // Journal templates. To add one, add it here and put its artwork in public/img/tpl.
-// Without artwork, give it `emoji` instead: one for each line of the form, the last for the field notes.
+// `look` uses the colors and layout of another template, so that a new one needs no CSS of its own.
 // Every template starts with the name and the location; the other fields are its own.
 export const NAME_FIELD = 'Discovery name';
 
@@ -8,12 +8,12 @@ export const templates = {
   animal: { icon: '🐾', name: 'Animal', details: ['Animal type', 'Behavior', 'Habitat'], footArt: true },
   reptile: { icon: '🦎', name: 'Reptile', details: ['Skin pattern', 'Habitat', 'Movement'], colon: true, footArt: true },
   fungi: {
-    icon: '🍄', name: 'Fungi', details: ['Growing on', 'Nearby tree', 'Specimen kept'],
-    emoji: ['🔎', '📍', '🍂', '🌳', '🏷️', '📝'],
+    icon: '🍄', name: 'Fungi', look: 'animal', details: ['Growing on', 'Nearby tree', 'Specimen kept'],
+    footArt: true,
   },
   amphibian: {
-    icon: '🐸', name: 'Amphibian', details: ['Life stage', 'Habitat', 'Seen or heard'],
-    emoji: ['🔎', '📍', '🥚', '🌿', '👂', '📝'],
+    icon: '🐸', name: 'Amphibian', look: 'animal', details: ['Life stage', 'Habitat', 'Seen or heard'],
+    footArt: true,
     choices: { Habitat: ['Leaf litter', 'Log or rock', 'Plants', 'Stream edge', 'Pond edge', 'Water'] },
   },
   carbon: { icon: '🌎', name: 'Carbon Cycle', details: ['Observation type', 'Carbon source', 'Environmental impact'] },
