@@ -70,11 +70,14 @@ const sighting = record => ({
 const carbon = record => ({ id: record.id, name: record.species, ...start(record), ...details(record, ['carbon']), ...end(record) });
 
 // File names and contents. A spreadsheet without rows is left out.
+// With sample data in it, the first column says of every row whether it is made up.
 export function makeSpreadsheets(records) {
+  const mixed = records.some(record => record.sample);
+  const label = row => record => ({ ...(mixed && { sampleData: record.sample ? 'yes' : 'no' }), ...row(record) });
   const isCarbon = record => record.type === 'carbon';
   const sheets = {
-    'observations.csv': records.filter(record => !isCarbon(record)).map(sighting),
-    'carbon-cycle.csv': records.filter(isCarbon).map(carbon),
+    'observations.csv': records.filter(record => !isCarbon(record)).map(label(sighting)),
+    'carbon-cycle.csv': records.filter(isCarbon).map(label(carbon)),
   };
   return Object.fromEntries(Object.entries(sheets).filter(([, rows]) => rows.length).map(([name, rows]) => [name, toCsv(rows)]));
 }

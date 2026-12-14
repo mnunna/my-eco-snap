@@ -1,13 +1,11 @@
 import { useState } from 'react';
+import SampleData from '../components/SampleData.jsx';
 import { useRecordsChanged } from '../components/useRecordsChanged.js';
 import { listRecords } from '../lib/db.js';
 import { notBackedUp } from '../lib/extras.js';
 import { needsDetails } from '../lib/records.js';
-import { sampleRecords } from '../lib/sample.js';
+import { isSample } from '../lib/sample.js';
 import { summarize } from '../lib/summary.js';
-
-// Kept while the app is open, so a demo can save an observation and come back.
-let sampleShown = false;
 
 // A number with its meaning. With onClick it is a button.
 function Tile({ count, label, onClick }) {
@@ -44,39 +42,28 @@ function Bars({ title, rows, open }) {
 }
 
 export default function Dashboard({ back, show }) {
-  const [own, setOwn] = useState(null); // null until loaded
+  const [records, setRecords] = useState(null); // null until loaded
   const [unsafe, setUnsafe] = useState(0);
   const [problem, setProblem] = useState('');
-  const [sample, setSample] = useState(sampleShown);
   useRecordsChanged(async () => {
     try {
       const list = await listRecords();
       setUnsafe((await notBackedUp(list).catch(() => list)).length);
-      setOwn(list);
+      setRecords(list);
     } catch (e) {
       setProblem('Could not load your observations: ' + e.message);
     }
   });
-  function switchSample() {
-    sampleShown = !sample;
-    setSample(sampleShown);
-  }
 
-  const made = sample ? sampleRecords() : [];
-  const summary = own && summarize([...own, ...made]);
-  const waiting = own?.filter(needsDetails).length;
+  const samples = records?.filter(isSample).length;
+  const summary = records && summarize(records);
+  const waiting = records?.filter(needsDetails).length;
   return (
     <section className="screen">
       <button className="back" onClick={back}>← Back</button>
       <h2>Dashboard</h2>
       {problem && <p className="problem">{problem}</p>}
-      {sample && own && (
-        <div className="backup warn" role="status">
-          <p><b>Sample data is shown</b></p>
-          <p>{made.length} made-up observations are added to your {own.length}, on this screen only. They are never saved or exported.</p>
-          <div className="card-btns"><button className="card-btn" onClick={switchSample}>Remove sample data</button></div>
-        </div>
-      )}
+      {samples > 0 && <SampleData count={samples} />}
       {summary?.total === 0 && <p className="muted">No observations yet. Your totals and charts will appear here.</p>}
       {summary?.total > 0 && <>
         <div className="tiles">
@@ -85,14 +72,13 @@ export default function Dashboard({ back, show }) {
           <Tile count={waiting} label={waiting === 1 ? 'needs details' : 'need details'} onClick={waiting ? () => show('notebook', { waiting: true }) : undefined} />
           <Tile count={unsafe} label="not backed up" onClick={unsafe ? () => show('notebook') : undefined} />
         </div>
-        {/* With sample data the notebook would show a different number, so the bars do not open it. */}
-        <Bars title="By category" open={sample ? undefined : category => show('notebook', { category })}
+        <Bars title="By category" open={category => show('notebook', { category })}
           rows={summary.categories.map(({ id, icon, name, count }) => ({ id, label: `${icon} ${name}`, count }))} />
         <Bars title="Latest days with observations"
           rows={summary.days.map(({ day, count }) => ({ id: day.getTime(), count, label: day.toLocaleDateString(undefined, { weekday: 'short', month: 'short', day: 'numeric', year: 'numeric' }) }))} />
         {summary.earlierDays > 0 && <p className="muted">And {summary.earlierDays} earlier {summary.earlierDays === 1 ? 'day' : 'days'}.</p>}
       </>}
-      {own && !sample && <button className="btn secondary" onClick={switchSample}>Show sample data for a demo</button>}
+      {samples === 0 && <SampleData count={0} />}
     </section>
   );
 }

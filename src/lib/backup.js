@@ -78,6 +78,7 @@ function readRecord(raw, files) {
   check(isDate(raw.createdAt) && optional(raw.updatedAt, isDate), 'date');
   check(optional(raw.location, isText) && optional(raw.notes, isText), 'text');
   check(optional(raw.details, d => isObject(d) && Object.values(d).every(isText)), 'details');
+  check(optional(raw.sample, s => typeof s === 'boolean'), 'record');
   check(optional(raw.count, n => Number.isInteger(n) && n > 0), 'count');
   check(optional(raw.gps, g => isObject(g) && isNumber(g.lat) && isNumber(g.lon) && optional(g.acc, isNumber)), 'position');
   return {

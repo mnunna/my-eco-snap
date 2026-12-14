@@ -1,5 +1,4 @@
 import { expect, test } from 'vitest';
-import { sampleRecords } from '../../src/lib/sample.js';
 import { summarize } from '../../src/lib/summary.js';
 
 // Local times, so that the tests work in every time zone.
@@ -31,12 +30,4 @@ test('only the latest seven days are shown, and the rest are mentioned', () => {
 
 test('nothing recorded', () => {
   expect(summarize([])).toMatchObject({ total: 0, names: 0, days: [], earlierDays: 0 });
-});
-
-test('sample data fills every chart and is not in the future', () => {
-  const now = new Date();
-  const summary = summarize(sampleRecords(now));
-  expect(summary.categories.every(({ count }) => count > 0)).toBe(true);
-  expect(summary.days.length).toBeGreaterThan(3);
-  for (const { createdAt } of sampleRecords(now)) expect(new Date(createdAt) <= now).toBe(true);
 });

@@ -7,7 +7,7 @@ import { buildQuickRecord } from './records.js';
 // Quick Capture: save the photo first, then add to it.
 // Screens listen for this event, because a position can arrive after the user has moved on.
 export const RECORDS_CHANGED = 'ecosnap-records-changed';
-const tellScreens = () => window.dispatchEvent(new Event(RECORDS_CHANGED));
+export const tellScreens = () => window.dispatchEvent(new Event(RECORDS_CHANGED));
 
 export async function quickCapture(files) {
   const takenAt = new Date(); // before shrinking, which can take a moment
