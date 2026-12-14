@@ -1,8 +1,8 @@
 import { afterEach, expect, test, vi } from 'vitest';
 import { findPosition, gpsLocationText, gpsText } from '../../src/lib/gps.js';
 import { fitWithin } from '../../src/lib/photos.js';
-import { buildRecord, emptyDraft, formatLength } from '../../src/lib/records.js';
-import { templates } from '../../src/lib/templates.js';
+import { buildRecord, emptyDraft, formatLength, isUnchanged, readCount, recordToDraft, updateRecord } from '../../src/lib/records.js';
+import { choices, templates } from '../../src/lib/templates.js';
 import { reportVisit } from '../../src/lib/visits.js';
 
 afterEach(() => vi.unstubAllGlobals());
@@ -20,6 +20,25 @@ test.each([
     details: { [fields[0]]: 'x', [fields[1]]: '', [fields[2]]: '' },
     gps: null, photos: [], audio: [], createdAt: '1970-01-01T00:00:00.000Z',
   });
+});
+
+test('a count is a whole number from 1, or nothing', () => {
+  expect(['3', ' 12 ', '0', '', 'many', 0, 2].map(readCount)).toEqual([3, 12, null, null, null, null, 2]);
+});
+
+test('a count is saved, changed and cleared', () => {
+  const record = buildRecord('animal', { ...emptyDraft(), name: 'Toucan', count: 3 });
+  expect(record.count).toBe(3);
+  const draft = recordToDraft(record);
+  expect(isUnchanged(draft, recordToDraft(record))).toBe(true);
+  expect(isUnchanged({ ...draft, count: 4 }, draft)).toBe(false);
+  expect(updateRecord(record, { ...draft, count: 4 }).count).toBe(4);
+  expect(updateRecord(record, { ...draft, count: null }).count).toBeUndefined();
+});
+
+test('every list of choices belongs to a field', () => {
+  const fields = Object.values(templates).flatMap(template => template.details);
+  for (const field of Object.keys(choices)) expect(fields).toContain(field);
 });
 
 test('there are four templates', () => expect(Object.keys(templates)).toEqual(['plant', 'animal', 'reptile', 'carbon']));

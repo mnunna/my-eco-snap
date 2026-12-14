@@ -70,6 +70,15 @@
 .field .tools h3 small{background:#274534;color:#fff;font-size:14px}
 .field .rec-dot{background:var(--bad)}
 
+.field .picks{gap:12px}
+.field .pick{background:var(--card);border:2px solid var(--line);color:var(--text)}
+.field .pick[aria-pressed=true]{background:var(--go);border-color:var(--go);color:#05230f}
+.field .count{flex-wrap:wrap;gap:12px;margin-top:16px}
+.field .count label{flex:1 0 100%;font-size:18px;color:var(--text)}
+.field .count button{width:72px;height:64px;background:var(--card);border-color:var(--line);color:var(--text);font-size:28px}
+.field .count button:disabled{opacity:1;background:#0c1711;border-style:dashed;color:var(--soft)}
+.field .count input{width:100px;height:64px;background:var(--card);border-color:var(--line);color:var(--text);font-size:22px}
+
 /* Dashboard */
 .field .tile,.field .bars{background:var(--card);border:2px solid var(--line);color:var(--text)}
 .field .tile span{color:var(--soft);font-size:16px}

@@ -60,6 +60,7 @@ const sighting = record => ({
   occurrenceID: record.id,
   basisOfRecord: 'HumanObservation',
   verbatimIdentification: record.species, // as typed, it may not be a scientific name
+  individualCount: record.count, // empty when it was not counted
   ...start(record),
   ecosnapTemplate: templates[record.type]?.name || record.type,
   ...details(record, SPECIES),

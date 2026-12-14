@@ -59,10 +59,12 @@ export async function quickLocation() {
 
 // Changes only the given part of the stored record. `change` returns null to leave it alone.
 // The new updated time tells the backup status that an earlier backup is out of date.
+// `addedAt` is the same time, so the notebook does not call the observation edited.
 async function addTo(id, change) {
   await track(changeRecord(id, stored => {
     const extra = stored && change(stored);
-    return extra && { ...stored, ...extra, updatedAt: new Date().toISOString() };
+    const now = new Date().toISOString();
+    return extra && { ...stored, ...extra, updatedAt: now, addedAt: now };
   }));
   tellScreens();
 }
