@@ -1,4 +1,5 @@
-import { useEffect, useRef, useState } from 'react';
+import { Fragment, useEffect, useRef, useState } from 'react';
+import { Choices, Count } from '../components/Answers.jsx';
 import { FormCompleteness } from '../components/Completeness.jsx';
 import FieldTools from '../components/FieldTools.jsx';
 import { useDraft } from '../components/useDraft.js';
@@ -8,8 +9,9 @@ import { changeRecord, getRecord, saveRecord } from '../lib/db.js';
 import { settled, track } from '../lib/extras.js';
 import { findPosition, gpsLocationText } from '../lib/gps.js';
 import { readPhotos } from '../lib/photos.js';
+import { addPosition } from '../lib/quick.js';
 import { buildRecord, emptyDraft, isUnchanged, recordToDraft, updateRecord } from '../lib/records.js';
-import { artwork, locationLabel, NAME_FIELD, templates } from '../lib/templates.js';
+import { artwork, choices, hasCount, locationLabel, NAME_FIELD, templates } from '../lib/templates.js';
 
 // One labeled line of the journal. `number` picks the icon artwork.
 function Row({ type, number, label, id, invalid, children }) {
@@ -114,17 +116,22 @@ function Form({ type, record, focus, online, back, replace }) {
       await photoWork.current;
       form.pause();
       const latest = form.latest();
+      let id = record?.id;
       if (record) {
         await changeRecord(record.id, (stored = record) => updateRecord({ ...stored, type }, {
           ...latest,
           gps: latest.gps || (latest.gpsRemoved ? null : stored.gps), // may have arrived while the form was open
         }));
       } else {
-        await saveRecord(buildRecord(type, latest));
+        const added = buildRecord(type, latest);
+        await saveRecord(added);
+        id = added.id;
+        // Not waited for. A draft from earlier may be finished somewhere else, so its position is never guessed.
+        if (!added.gps && !latest.gpsRemoved && !form.continued) addPosition(id);
       }
       await form.remove();
       navigator.storage?.persist?.().catch(() => {}); // ask the browser not to clear our data
-      replace('saved', { edited: Boolean(record) });
+      replace('saved', { edited: Boolean(record), recordId: id });
     } catch (e) {
       form.resume();
       alert('Saving failed: ' + e.message + (e.name === 'QuotaExceededError' ? ' — device storage is full.' : ''));
@@ -156,15 +163,22 @@ function Form({ type, record, focus, online, back, replace }) {
                   onChange={e => update({ location: e.target.value })} />
                 <button type="button" className="gps-mini" title="Use GPS location" aria-label="Use GPS location" onClick={addGps}>📍</button>
               </Row>
-              {template.details.map((field, i) => (
-                <Row key={field} type={type} number={i + 2} label={field} id={'detail' + i}>
-                  <input id={'detail' + i} maxLength={160} autoComplete="off" value={draft.details[field] || ''}
-                    onChange={e => update(old => ({ details: { ...old.details, [field]: e.target.value } }))} />
-                </Row>
-              ))}
+              {template.details.map((field, i) => {
+                const value = draft.details[field] || '';
+                const change = text => update(old => ({ details: { ...old.details, [field]: text } }));
+                return (
+                  <Fragment key={field}>
+                    <Row type={type} number={i + 2} label={field} id={'detail' + i}>
+                      <input id={'detail' + i} maxLength={160} autoComplete="off" value={value} onChange={e => change(e.target.value)} />
+                    </Row>
+                    {choices[field] && <Choices field={field} options={choices[field]} value={value} onChange={change} />}
+                  </Fragment>
+                );
+              })}
             </div>
             <img className="j-side" src={artwork(type, 'art.png')} alt="" />
           </div>
+          {hasCount(type) && <Count value={draft.count} onChange={count => update({ count })} />}
           <div className="j-notes-wrap">
             <div className="j-notes">
               <label htmlFor="notes" className="j-notes-label">

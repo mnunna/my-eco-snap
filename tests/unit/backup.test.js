@@ -48,7 +48,7 @@ test('refuses a backup in a newer format', () => {
 
 test.each([
   ['no ID', { id: '' }], ['a name that is not text', { species: { a: 1 } }], ['a bad date', { createdAt: 'soon' }],
-  ['details that are not text', { details: { a: { b: 1 } } }], ['a bad position', { gps: { lat: 'x', lon: 1 } }],
+  ['details that are not text', { details: { a: { b: 1 } } }], ['a bad position', { gps: { lat: 'x', lon: 1 } }], ['a bad count', { count: 'many' }],
   ['a web page posing as a photo', { photos: [{ file: 'photos/x', type: 'text/html' }] }],
   ['an SVG photo', { photos: [{ file: 'photos/x', type: 'image/svg+xml' }] }],
   ['a missing photo', { photos: [{ file: 'photos/gone.jpg', type: 'image/jpeg' }] }],

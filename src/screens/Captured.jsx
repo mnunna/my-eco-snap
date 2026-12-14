@@ -1,24 +1,12 @@
 import { useState } from 'react';
 import { Photo, VoiceClip } from '../components/Media.jsx';
+import Position from '../components/Position.jsx';
 import QuickCaptureButton from '../components/QuickCaptureButton.jsx';
 import { useRecordsChanged } from '../components/useRecordsChanged.js';
 import { useVoiceRecorder } from '../components/useVoiceRecorder.js';
 import { getRecord } from '../lib/db.js';
-import { gpsText } from '../lib/gps.js';
-import { addPosition, addVoiceNote, positionSearch } from '../lib/quick.js';
+import { addVoiceNote } from '../lib/quick.js';
 import { formatLength } from '../lib/records.js';
-
-function Position({ record }) {
-  const search = positionSearch(record.id);
-  if (record.gps) return <p className="gps-out"><b>📍 {gpsText(record.gps)}</b></p>;
-  if (search === 'finding') return <p className="gps-out">📡 Finding your location… You can carry on.</p>;
-  return (
-    <div className="gps-out">
-      <b>No position.</b> {search}
-      <div className="card-btns"><button className="card-btn" onClick={() => addPosition(record.id)}>Try again</button></div>
-    </div>
-  );
-}
 
 // Shown after a photo or voice note. It is already saved, so every step here is optional.
 export default function Captured({ recordId, home, show, replace }) {

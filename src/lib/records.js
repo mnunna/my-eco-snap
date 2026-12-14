@@ -1,7 +1,10 @@
 import { templates } from './templates.js';
 
 // What the form holds before it is saved.
-export const emptyDraft = () => ({ name: '', location: '', details: {}, notes: '', photos: [], audio: [], gps: null });
+export const emptyDraft = () => ({ name: '', location: '', details: {}, count: null, notes: '', photos: [], audio: [], gps: null });
+
+// What was typed as a count: a whole number from 1, or null when it was not counted.
+export const readCount = text => Number(String(text).replace(/\D/g, '').slice(0, 6)) || null;
 
 // Turns a filled-in form into the record that is stored.
 export function buildRecord(type, draft, id = crypto.randomUUID(), now = new Date()) {
@@ -13,6 +16,7 @@ export function buildRecord(type, draft, id = crypto.randomUUID(), now = new Dat
     location: draft.location.trim(),
     notes: draft.notes.trim(),
     details,
+    count: draft.count || undefined, // left out when it was not counted, as in older records
     gps: draft.gps,
     photos: draft.photos,
     audio: draft.audio,
@@ -28,7 +32,7 @@ export const needsDetails = record => !record.type || !record.species;
 
 // Opens a saved record in the form.
 export const recordToDraft = record => ({
-  name: record.species, location: record.location || '', details: { ...record.details }, notes: record.notes || '',
+  name: record.species, location: record.location || '', details: { ...record.details }, count: record.count || null, notes: record.notes || '',
   photos: record.photos || [], audio: record.audio || [], gps: record.gps || null,
 });
 
@@ -49,6 +53,6 @@ const filledIn = details => JSON.stringify(Object.entries(details).filter(([, va
 // True when nothing has been entered or changed, so there is no need for a draft.
 export const isUnchanged = (draft, start) =>
   TEXT.every(field => draft[field] === start[field]) && filledIn(draft.details) === filledIn(start.details)
-  && draft.gps === start.gps && sameItems(draft.photos, start.photos) && sameItems(draft.audio, start.audio);
+  && draft.count === start.count && draft.gps === start.gps && sameItems(draft.photos, start.photos) && sameItems(draft.audio, start.audio);
 
 export const formatLength = seconds => Math.floor(seconds / 60) + ':' + String(Math.floor(seconds % 60)).padStart(2, '0');

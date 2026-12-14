@@ -16,7 +16,7 @@ export default function RecordCard({ record, online, backedUp, hasDraft, onEdit,
     <article className="record">
       <h3>{template?.icon || (record.type ? '🌿' : captureIcon(record))} {title}</h3>
       <small>{new Date(record.createdAt).toLocaleString()}{record.type && ` · ${template?.name || record.type}`}</small>
-      {record.type && record.updatedAt && <small className="edited">Edited {new Date(record.updatedAt).toLocaleString()}</small>}
+      {record.type && record.updatedAt && record.updatedAt !== record.addedAt && <small className="edited">Edited {new Date(record.updatedAt).toLocaleString()}</small>}
       <div className="tags">
         {waiting && <span className="tag warn">Needs details</span>}
         {waiting && !record.gps && <span className="tag">No position</span>}
@@ -25,6 +25,7 @@ export default function RecordCard({ record, online, backedUp, hasDraft, onEdit,
       </div>
       {(template || !record.type) && <CardCompleteness score={completeness(record.type, recordToDraft(record))} onPick={onEdit} />}
       {record.location && <p>{locationLabel(record.type)}: {record.location}</p>}
+      {record.count && <p>Count: {record.count}</p>}
       {Object.entries(record.details || {}).map(([field, value]) => value && <p key={field}>{field}: {value}</p>)}
       {record.gps && (
         <p className="gps-line">

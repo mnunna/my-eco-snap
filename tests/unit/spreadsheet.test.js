@@ -37,6 +37,14 @@ test('uses standard columns, and its own for the rest', () => {
   expect(new Date(row.modified)).toEqual(new Date('2026-12-13T10:00:00Z'));
 });
 
+test('a count has the standard column, and is empty when nobody counted', () => {
+  const [counted, not] = sightings(record({ count: 12 }), record({ id: 'b' }));
+  expect(counted.individualCount).toBe('12');
+  expect(not.individualCount).toBe('');
+  const carbon = read(makeSpreadsheets([record({ type: 'carbon' })])['carbon-cycle.csv'])[0];
+  expect(carbon).not.toHaveProperty('individualCount');
+});
+
 test('times show the local hour and stay exact', () => {
   for (const time of ['2026-12-14T15:04:05.000Z', '2026-07-01T00:30:00.000Z']) {
     const text = localTime(time);
