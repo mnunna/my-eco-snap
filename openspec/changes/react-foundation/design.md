@@ -28,7 +28,7 @@ index.html               page shell and metadata
 public/                  copied as is: icons, artwork, manifest, share.html, stats.html, service-worker.js
 src/App.jsx              header, current screen, footer
 src/screens/             Home, ChooseTemplate, ObservationForm, Saved, Notebook, Offline
-src/components/          PhotoTools, VoiceRecorder, GpsButton, RecordCard
+src/components/          FieldTools, RecordCard, Media, and hooks for recording, connection status and media addresses
 src/lib/                 db, templates, photos, records, exportJson, gps, offline, visits
 src/style.css            V1 styles
 ```
@@ -72,6 +72,15 @@ A `netlify.toml` sets the build command, publish folder, functions folder and No
 2. Publish a preview link for the team review.
 3. After approval, publish to myecosnap.com and check an existing phone.
 4. **Rollback:** republish the V1 deploy in Netlify. Records stay readable because the database is unchanged.
+
+## Differences from V1
+
+Checked December 14, 2026 with the automated tests and by comparing the code.
+
+- **Looks:** all eight main screens match V1 pixel for pixel at phone size, in Chromium and WebKit.
+- **Share page opens offline.** Planned.
+- **A little safer:** tapping Save twice quickly saves one record, and leaving the form while the microphone permission question is open no longer leaves the microphone on.
+- **Not checked by the automated tests:** recording audio in Safari, the real camera, real GPS, installing to the home screen, and the visit counter's database. Task 5.4 covers the phone checks; the functions are unchanged.
 
 ## Open Questions
 

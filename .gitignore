@@ -1,3 +1,7 @@
 node_modules
 .netlify/*
 !.netlify/results.md
+dist
+test-results
+playwright-report
+.DS_Store

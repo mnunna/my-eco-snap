@@ -1,17 +1,34 @@
-ECOSNAP COMPLETE STEP 1 — ANDROID + NETLIFY
+ECOSNAP
 
-FILES: index.html, style.css, files.js, db.js, app.js, service-worker.js, manifest.webmanifest, forest.svg, icon.svg, icon-192.png, icon-512.png and the img/tpl folder (template artwork).
+An offline field notebook for ecologists. Live at https://myecosnap.com
+Plans: ROADMAP.md. Why and how: docs/ and openspec/.
 
-EASIEST DEPLOYMENT:
-1. Download EcoSnap_Complete_Netlify.zip.
-2. On Netlify, create a new deployment by uploading the ZIP if the upload interface supports ZIP archives, or extract the ZIP and deploy the entire contents of the folder.
-3. IMPORTANT: index.html, style.css, db.js, and app.js must all be at the SITE ROOT, not buried inside a nested folder.
-4. After deployment, open https://YOUR-SITE.netlify.app/style.css and https://YOUR-SITE.netlify.app/app.js. Both should show source code rather than a 404 page.
-5. Refresh the app in Chrome. If an old version persists, clear site storage/cache (this can delete local observations).
-6. Test New Observation > Save > Field Notebook.
-7. Load the site once online, then disconnect internet and reload to verify offline use.
-8. In Android Chrome, menu > Install app or Add to Home screen.
+RUN IT ON YOUR COMPUTER (needs Node.js 22 or newer)
+  npm install
+  npm run dev        Opens a development copy. Offline mode is off here.
+  npm run build      Makes the real app in the dist folder.
+  npm run preview    Shows the built app at http://localhost:4173, with offline mode.
 
-This version saves observations, photos (camera), voice recordings and GPS coordinates locally in IndexedDB. Everything works offline. Cloud sync is NOT included yet. Records are local to the browser/device; export JSON for backup.
+TEST IT
+  npm test                                    Quick checks of storage and logic.
+  npx playwright install chromium webkit      Needed once.
+  npm run build && npm run test:e2e           Uses the app like a phone would, including
+                                              updating from V1. Needs the v1.0 git tag.
 
-For local computer testing, run python -m http.server 8000 from this folder and visit http://localhost:8000.
+PUBLISH IT
+  Netlify builds the app using netlify.toml and publishes only the dist folder.
+  Do not upload the repository folder by hand: it is source code, not the app.
+  Uploading only dist by hand leaves out the visit counter functions.
+
+WHERE THINGS ARE
+  src/screens       One file per screen.
+  src/components    Parts shared by screens.
+  src/lib           Storage, templates, photos, GPS, export. No screen code.
+  public            Artwork, icons, share page, counter page, service worker.
+  netlify/functions Visit counter.
+
+IMPORTANT
+  Observations, photos, voice notes and positions are stored only on the device.
+  Clearing the browser's site data deletes them. Export first.
+  Keep the database name and version in src/lib/db.js and the file name
+  service-worker.js. Phones that already have EcoSnap depend on them.
