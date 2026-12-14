@@ -1,0 +1,67 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 400 760" preserveAspectRatio="xMidYMid slice">
+<defs>
+<linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#9fd3ea"/><stop offset=".35" stop-color="#d9efe0"/><stop offset=".7" stop-color="#bfe0b0"/><stop offset="1" stop-color="#7fb86a"/></linearGradient>
+<radialGradient id="glow" cx=".5" cy=".3" r=".45"><stop offset="0" stop-color="#fffbe0" stop-opacity=".95"/><stop offset="1" stop-color="#fffbe0" stop-opacity="0"/></radialGradient>
+<linearGradient id="mist" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e8f5e4" stop-opacity="0"/><stop offset=".5" stop-color="#e8f5e4" stop-opacity=".7"/><stop offset="1" stop-color="#e8f5e4" stop-opacity="0"/></linearGradient>
+<linearGradient id="trunk" x1="0" x2="1"><stop offset="0" stop-color="#3b2a1a"/><stop offset=".5" stop-color="#6b4a2c"/><stop offset="1" stop-color="#2e2014"/></linearGradient>
+<path id="leaf" d="M0 0C14-10 34-10 52 0C34 10 14 10 0 0Z"/>
+<path id="bigleaf" d="M0 0C20-34 70-44 110-20C80 14 32 22 0 0Z"/>
+<g id="cluster"><use href="#leaf" transform="rotate(-30)"/><use href="#leaf" transform="rotate(10)"/><use href="#leaf" transform="rotate(50)"/><use href="#leaf" transform="rotate(95)"/><use href="#leaf" transform="rotate(140)"/><use href="#leaf" transform="rotate(185)"/><use href="#leaf" transform="rotate(230)"/></g>
+<path id="pine" d="M0-90L14-56H7L22-28H11L28 0H-28L-11-28H-22L-7-56H-14Z"/>
+</defs>
+<rect width="400" height="760" fill="url(#sky)"/>
+<rect width="400" height="500" fill="url(#glow)"/>
+<!-- distant misty trees -->
+<g fill="#8fbf8a" opacity=".55">
+<ellipse cx="60" cy="330" rx="70" ry="60"/><ellipse cx="170" cy="320" rx="80" ry="55"/><ellipse cx="290" cy="330" rx="80" ry="60"/><ellipse cx="380" cy="320" rx="60" ry="55"/>
+<rect x="0" y="330" width="400" height="200"/>
+</g>
+<g fill="#6aa66a" opacity=".55">
+<ellipse cx="20" cy="420" rx="70" ry="70"/><ellipse cx="130" cy="430" rx="70" ry="50"/><ellipse cx="250" cy="425" rx="80" ry="55"/><ellipse cx="370" cy="420" rx="70" ry="65"/>
+<rect x="0" y="430" width="400" height="200"/>
+</g>
+<rect y="300" width="400" height="200" fill="url(#mist)"/>
+<!-- trunks -->
+<path d="M-10 760V140C10 160 30 150 40 120V760Z" fill="url(#trunk)"/>
+<path d="M28 760C40 600 50 380 70 250L82 254C66 380 62 600 60 760Z" fill="#4a3320" opacity=".85"/>
+<path d="M410 760V120C390 150 372 150 360 110L356 760Z" fill="url(#trunk)"/>
+<path d="M370 760C360 620 345 420 326 270L314 274C330 420 338 620 338 760Z" fill="#4a3320" opacity=".85"/>
+<!-- hanging vines -->
+<g stroke="#3f7a32" stroke-width="2" fill="none" opacity=".8">
+<path d="M90 0C95 80 85 140 92 210"/><path d="M120 0C118 60 126 100 120 150"/><path d="M300 0C305 70 296 130 302 200"/><path d="M330 0C326 50 334 90 330 160"/>
+</g>
+<g fill="#4f9a3a"><use href="#leaf" transform="translate(92 120) rotate(70) scale(.3)"/><use href="#leaf" transform="translate(92 180) rotate(110) scale(.3)"/><use href="#leaf" transform="translate(302 140) rotate(70) scale(.3)"/><use href="#leaf" transform="translate(120 130) rotate(100) scale(.3)"/></g>
+<!-- canopy -->
+<g fill="#1f5a2a">
+<use href="#cluster" transform="translate(30 40) scale(1.6)"/><use href="#cluster" transform="translate(110 10) scale(1.4)"/><use href="#cluster" transform="translate(200 -10) scale(1.5)"/><use href="#cluster" transform="translate(290 15) scale(1.4)"/><use href="#cluster" transform="translate(375 45) scale(1.6)"/>
+</g>
+<g fill="#2f7a35">
+<use href="#cluster" transform="translate(0 110) scale(1.3) rotate(20)"/><use href="#cluster" transform="translate(70 70) scale(1.1)"/><use href="#cluster" transform="translate(160 40) scale(1)"/><use href="#cluster" transform="translate(250 50) scale(1.1) rotate(15)"/><use href="#cluster" transform="translate(340 80) scale(1.2)"/><use href="#cluster" transform="translate(400 140) scale(1.3)"/>
+</g>
+<g fill="#4c9a3c">
+<use href="#cluster" transform="translate(40 150) scale(.9) rotate(40)"/><use href="#cluster" transform="translate(120 95) scale(.8)"/><use href="#cluster" transform="translate(290 100) scale(.85) rotate(30)"/><use href="#cluster" transform="translate(370 170) scale(.9)"/>
+</g>
+<!-- big hero leaves -->
+<g fill="#3d8a36" stroke="#2a6a28" stroke-width="2">
+<use href="#bigleaf" transform="translate(190 140) rotate(-110) scale(.9)"/>
+<use href="#bigleaf" transform="translate(240 150) rotate(-60) scale(.7)"/>
+<use href="#bigleaf" transform="translate(-5 210) rotate(-15) scale(.9)"/>
+<use href="#bigleaf" transform="translate(405 220) rotate(195) scale(.9)"/>
+</g>
+<g fill="#5fae45"><use href="#leaf" transform="translate(150 90) rotate(60) scale(.9)"/><use href="#leaf" transform="translate(260 95) rotate(120) scale(.9)"/><use href="#leaf" transform="translate(0 280) rotate(-20) scale(1.2)"/><use href="#leaf" transform="translate(400 300) rotate(200) scale(1.2)"/></g>
+<!-- side ferns mid -->
+<g fill="#2f7a35">
+<use href="#cluster" transform="translate(-10 420) scale(1.2)"/><use href="#cluster" transform="translate(410 440) scale(1.2)"/>
+<use href="#cluster" transform="translate(-5 560) scale(1)"/><use href="#cluster" transform="translate(405 580) scale(1)"/>
+</g>
+<!-- pine silhouettes -->
+<g fill="#1d5a2c">
+<use href="#pine" transform="translate(20 700) scale(1.3)"/><use href="#pine" transform="translate(70 690) scale(1.1)"/><use href="#pine" transform="translate(115 705) scale(1.4)"/><use href="#pine" transform="translate(170 695) scale(1)"/><use href="#pine" transform="translate(220 705) scale(1.3)"/><use href="#pine" transform="translate(270 690) scale(1.1)"/><use href="#pine" transform="translate(320 705) scale(1.4)"/><use href="#pine" transform="translate(375 695) scale(1.2)"/>
+</g>
+<g fill="#174a24">
+<use href="#pine" transform="translate(45 735) scale(.9)"/><use href="#pine" transform="translate(145 740) scale(.8)"/><use href="#pine" transform="translate(245 738) scale(.9)"/><use href="#pine" transform="translate(345 740) scale(.8)"/>
+</g>
+<!-- grass -->
+<path d="M0 760V720L8 705L14 722L22 700L30 724L38 708L46 726L56 702L64 724L74 710L82 726L92 704L100 724L110 708L118 726L128 702L136 724L146 710L156 726L164 704L174 724L184 708L192 726L202 702L210 724L220 710L230 726L238 704L248 724L258 708L266 726L276 702L284 724L294 710L304 726L312 704L322 724L332 708L340 726L350 702L358 724L368 710L378 726L386 704L394 724L400 712V760Z" fill="#2f7d2c"/>
+<path d="M0 760V740L10 728L18 744L28 730L36 746L48 732L58 746L70 730L80 746L92 732L104 746L116 730L128 746L140 732L152 746L164 730L176 746L188 732L200 746L212 730L224 746L236 732L248 746L260 730L272 746L284 732L296 746L308 730L320 746L332 732L344 746L356 730L368 746L380 732L392 746L400 736V760Z" fill="#4c9a32"/>
+</svg>
