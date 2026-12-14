@@ -2,7 +2,7 @@ import { afterEach, expect, test, vi } from 'vitest';
 import { findPosition, gpsLocationText, gpsText } from '../../src/lib/gps.js';
 import { fitWithin } from '../../src/lib/photos.js';
 import { buildRecord, emptyDraft, formatLength, isUnchanged, readCount, recordToDraft, updateRecord } from '../../src/lib/records.js';
-import { choices, templates } from '../../src/lib/templates.js';
+import { choicesFor, templates } from '../../src/lib/templates.js';
 import { reportVisit } from '../../src/lib/visits.js';
 
 afterEach(() => vi.unstubAllGlobals());
@@ -36,12 +36,17 @@ test('a count is saved, changed and cleared', () => {
   expect(updateRecord(record, { ...draft, count: null }).count).toBeUndefined();
 });
 
-test('every list of choices belongs to a field', () => {
-  const fields = Object.values(templates).flatMap(template => template.details);
-  for (const field of Object.keys(choices)) expect(fields).toContain(field);
+test('a template can have its own choices for a shared field', () => {
+  expect(choicesFor('amphibian', 'Habitat')).toContain('Pond edge');
+  expect(choicesFor('animal', 'Habitat')).toBeUndefined();
+  expect(choicesFor('fungi', 'Growing on')).toContain('Dead wood');
 });
 
-test('there are four templates', () => expect(Object.keys(templates)).toEqual(['plant', 'animal', 'reptile', 'carbon']));
+test('a template without artwork has an emoji for every line', () => {
+  for (const { emoji, details } of Object.values(templates)) if (emoji) expect(emoji).toHaveLength(details.length + 3);
+});
+
+test('there are six templates', () => expect(Object.keys(templates)).toEqual(['plant', 'animal', 'reptile', 'fungi', 'amphibian', 'carbon']));
 
 test('large photos shrink to 1600 pixels, small ones stay', () => {
   expect(fitWithin(4000, 3000)).toEqual({ width: 1600, height: 1200 });

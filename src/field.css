@@ -51,7 +51,7 @@
 .field .chev{color:inherit}
 
 /* Form: the fields under each other, without the artwork */
-.field .j-head,.field .j-side,.field .j-art,.field .j-foot,.field .j-label img,.field .j-notes-label img{display:none}
+.field .j-head,.field .j-side,.field .j-art,.field .j-foot,.field .j-label img,.field .j-emoji,.field .j-notes-label img{display:none}
 .field .form-title{position:static;width:auto;height:auto;clip:auto;white-space:normal;margin:0;padding:14px 12px 4px}
 .field .journal{background:none;border:0;box-shadow:none;color:var(--text);margin:0}
 .field .journal .j-body{padding:6px 4px 16px}

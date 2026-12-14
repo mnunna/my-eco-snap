@@ -55,14 +55,14 @@ test('sample data is labeled, counts a new observation, and is never stored or b
   await button(/Dashboard/).click();
   await button('Show sample data for a demo').click();
   await expect(page.getByText('Sample data is shown')).toBeVisible();
-  await expect(tile('observations')).toHaveText('25');
+  await expect(tile('observations')).toHaveText('30');
   await expect(tile('not backed up')).toHaveText('1');
   await expect(page.locator('button.bar-row')).toHaveCount(0);
   await button('← Back').click();
   await add('Animal', 'Real frog');
   await button(/Dashboard/).click();
   await expect(page.getByText('Sample data is shown')).toBeVisible();
-  await expect(tile('observations')).toHaveText('26');
+  await expect(tile('observations')).toHaveText('31');
 
   await button(/not backed up/).click();
   await expect(page.locator('.record')).toHaveCount(2);

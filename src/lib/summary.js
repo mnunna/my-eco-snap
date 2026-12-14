@@ -30,7 +30,7 @@ export function summarize(records) {
     names: new Set(records.map(record => sameName(record.species)).filter(Boolean)).size,
     categories: Object.entries(categories)
       .map(([id, { icon, name }]) => ({ id, icon, name, count: perCategory.get(id) || 0 }))
-      .filter(({ id, count }) => count || Object.hasOwn(templates, id)), // the four templates are always shown
+      .filter(({ id, count }) => count || Object.hasOwn(templates, id)), // every template is always shown
     days: days.slice(0, DAYS),
     earlierDays: Math.max(0, days.length - DAYS),
   };

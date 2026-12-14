@@ -201,3 +201,10 @@ button.tile,button.bar-row{cursor:pointer}
 .count button{flex:none;width:50px;height:50px;border:2px solid var(--g);border-radius:12px;background:#fff;color:#1d4a22;font:inherit;font-size:24px;font-weight:800;cursor:pointer}
 .count button:disabled{opacity:.45;cursor:default}
 .count input{flex:none;width:84px;height:50px;margin:0;border:2px solid var(--g);border-radius:12px;background:#fff;padding:0 6px;font-size:18px;font-weight:700;text-align:center}
+
+/* Templates without artwork */
+.j-plain{display:flex;align-items:center;justify-content:center;gap:10px;min-height:84px;margin-bottom:6px;background:#2f6f2a;color:#fff;font-size:22px;font-weight:800}
+.j-plain span{font-size:40px;line-height:1}
+.j-emoji{flex:none;width:34px;font-size:24px;line-height:38px;text-align:center}
+.j-fungi{--g:#8a5a2b;--pill:#f5e8d6;--ink:#3f2710;border-color:#8a5a2b}.j-fungi .j-plain{background:#7a4d22}
+.j-amphibian{--g:#1f7467;--pill:#d8f0ea;--ink:#0f3d36;border-color:#1f7467}.j-amphibian .j-plain{background:#1a6459}

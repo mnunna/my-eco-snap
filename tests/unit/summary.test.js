@@ -11,10 +11,10 @@ test('names written differently count once, and missing names not at all', () =>
   expect({ total, names }).toEqual({ total: 5, names: 2 });
 });
 
-test('the four templates are always listed, the rest only when used', () => {
+test('the templates are always listed, the rest only when used', () => {
   const list = records => summarize(records).categories.map(({ id, count }) => [id, count]);
-  expect(list([record('plant', 'a')])).toEqual([['plant', 1], ['animal', 0], ['reptile', 0], ['carbon', 0]]);
-  expect(list([record('', ''), record('insect', 'b'), record('toString', 'c')]).slice(4)).toEqual([['none', 1], ['other', 2]]);
+  expect(list([record('plant', 'a')])).toEqual([['plant', 1], ['animal', 0], ['reptile', 0], ['fungi', 0], ['amphibian', 0], ['carbon', 0]]);
+  expect(list([record('', ''), record('insect', 'b'), record('toString', 'c')]).slice(6)).toEqual([['none', 1], ['other', 2]]);
 });
 
 test('days follow the local date, newest first, with gaps left out', () => {

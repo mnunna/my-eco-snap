@@ -4,7 +4,7 @@ import { expect, launch, makePhoto, test } from './helpers.js';
 // Visits every screen and measures it, in normal mode and in Field Mode.
 // For screenshots to look at: SCREENSHOTS=some-folder npx playwright test looks
 
-const TYPES = ['plant', 'animal', 'reptile', 'carbon'];
+const TYPES = ['plant', 'animal', 'reptile', 'fungi', 'amphibian', 'carbon'];
 
 // Runs in the page. Returns a list of everything that is wrong with what is on screen.
 function inspect({ minimum, textBoxes, contrast }) {
@@ -101,7 +101,7 @@ async function tour(page, site, look) {
   await button('← Home').click();
   await fillNotebook(page);
   await openNotebook();
-  await expect(page.locator('.record')).toHaveCount(5);
+  await expect(page.locator('.record')).toHaveCount(TYPES.length + 1);
   for (const line of await page.locator('summary').all()) await line.click();
   await look('notebook');
   await button('📊 Dashboard').click();
@@ -115,7 +115,7 @@ async function tour(page, site, look) {
   await look('one category');
   await button('← Back').click();
   await button('← Back').click();
-  await expect(page.locator('.record')).toHaveCount(5);
+  await expect(page.locator('.record')).toHaveCount(TYPES.length + 1);
   const download = page.waitForEvent('download');
   await button('⬇ Back up').click();
   await download;
