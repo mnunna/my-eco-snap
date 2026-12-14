@@ -1,0 +1,24 @@
+schema: spec-driven
+
+context: |
+  EcoSnap: an offline field notebook for ecologists, live at myecosnap.com. FLL BioGlow student project.
+  Web app only, for any modern mobile browser. No native apps.
+  Stack: V1 (tag v1.0) is plain HTML, CSS and JavaScript. V2 moves to React + Vite as an installable
+  offline PWA; see the react-foundation change. Records live in IndexedDB on the device.
+  Netlify functions and a Postgres table are used only for the visit counter.
+  Read ROADMAP.md for order and scope, docs/analysis.md for reasons, docs/story.md for the feedback log.
+  Constraints:
+  - Every feature must work with no internet connection.
+  - Must work in iPhone Safari and Android Chrome.
+  - Never lose or delete existing records. Storage changes need a tested upgrade from V1 data.
+  - Missing information never blocks saving.
+  - Observation data never leaves the device unless the user exports or shares it.
+  - Keep code small and readable enough for students to explain.
+  - A proposal whose first line starts "> Status: planned" has no specs yet. Do not apply it.
+
+rules:
+  proposal:
+    - State the evidence (feedback log entry, test result or published source). Never invent feedback.
+    - Keep under 400 words.
+  tasks:
+    - Include a check in airplane mode on a real iPhone and a real Android phone.
