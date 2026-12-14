@@ -24,8 +24,10 @@ Drafts are written 400 ms after the last change, and at once when the form close
 ### 4. Back button through browser history
 Each screen adds a history entry holding the screen name and record. Links to Home return to the first entry, so history does not pile up. Reloading returns to the same screen, with its draft.
 
-### 5. The backup file is V1's JSON format
-Files exported from V1 can be restored, and a backup stays readable. *Alternative:* a ZIP, which is smaller but needs a library. Research export will add one.
+### 5. The backup is a ZIP file, not V1's JSON
+It holds `observations.json`, `photos/` and `voice-notes/`. V1 wrote photos into the JSON as text, which makes them about a third larger and impossible to open without the app. Now a researcher can open a photo straight from the backup. The data file has a format number, so we can change the layout later and say so clearly.
+
+*Alternative:* keep V1's JSON so old exports can be restored. Rejected in review on December 14, 2026: V1 was live for only a few days, and records on phones do not depend on the file format.
 
 ### 6. The user confirms the file was saved
 A web page cannot tell whether a download succeeded. Marking records as backed up without asking would be a false promise.
@@ -35,7 +37,8 @@ The whole file is read and checked before any change, then written in a single s
 
 ## Risks / Trade-offs
 
-- [Backup files are large: photos grow by a third as text] → Photos are already shrunk. Very large notebooks may need the ZIP.
+- [Safari on a Mac may unzip downloads by itself, and Restore needs the ZIP] → Phones keep the ZIP. On a Mac, turn off opening safe files or compress the folder again.
+- [A very large notebook has to fit in the phone's memory while the ZIP is made] → Photos are already shrunk.
 - [A person says the file was saved when it was not] → The question names where to look.
 - [Going back to an earlier app version] → Records stay readable. Drafts are ignored until the app is updated again.
 

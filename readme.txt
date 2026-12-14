@@ -29,6 +29,6 @@ WHERE THINGS ARE
 
 IMPORTANT
   Observations, photos, voice notes and positions are stored only on the device.
-  Clearing the browser's site data deletes them. Export first.
+  Clearing the browser's site data deletes them. Back up first (Saved Records > Back up).
   Keep the database name and version in src/lib/db.js and the file name
   service-worker.js. Phones that already have EcoSnap depend on them.

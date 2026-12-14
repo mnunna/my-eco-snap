@@ -18,7 +18,7 @@
 ## 4. Backup and restore
 
 - [x] 4.1 Add backup status and the confirm step; verify "not saved" and editing both leave a record as not backed up
-- [x] 4.2 Read and check backup files; verify V1 files, wrong files, damaged records and unsafe attachments
+- [x] 4.2 Read and check backup files; verify a round trip, wrong files, newer formats, damaged records and unsafe attachments
 - [x] 4.3 Restore with a summary first; verify new, same and different versions, and that a failed write changes nothing
 - [x] 4.4 Offer a backup before deleting everything; verify all three choices
 

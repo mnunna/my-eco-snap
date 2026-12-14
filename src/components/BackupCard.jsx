@@ -1,7 +1,7 @@
 import { useRef, useState } from 'react';
-import { backupName, compareWithDevice, readBackup } from '../lib/backup.js';
+import { backupName, compareWithDevice, makeBackup, readBackup } from '../lib/backup.js';
 import { listRecords, saveRecords } from '../lib/db.js';
-import { downloadFile, recordsToJson } from '../lib/exportJson.js';
+import { downloadFile } from '../lib/download.js';
 import { markBackedUp } from '../lib/extras.js';
 
 const count = (n, word = 'observation') => `${n} ${word}${n === 1 ? '' : 's'}`;
@@ -16,7 +16,7 @@ export default function BackupCard({ total, unsafe, onChange, startBackup }) {
     setMessage('');
     try {
       const records = await listRecords();
-      downloadFile(await recordsToJson(records), backupName(), 'application/json');
+      downloadFile(await makeBackup(records), backupName(), 'application/zip');
       setStep({ name: 'saved?', records });
     } catch (e) {
       setMessage('Backup failed: ' + e.message);
@@ -41,7 +41,7 @@ export default function BackupCard({ total, unsafe, onChange, startBackup }) {
     if (!file) return;
     setMessage('');
     try {
-      const { records, damaged } = readBackup(await file.text());
+      const { records, damaged } = readBackup(new Uint8Array(await file.arrayBuffer()));
       setStep({ name: 'found', damaged, ...compareWithDevice(records, await listRecords()) });
     } catch (e) {
       setStep({ name: 'idle' });
@@ -104,7 +104,7 @@ export default function BackupCard({ total, unsafe, onChange, startBackup }) {
       </>}
 
       {message && <p role="status">{message}</p>}
-      <input ref={picker} type="file" accept=".json,application/json" hidden onChange={readFile} />
+      <input ref={picker} type="file" accept=".zip,application/zip" hidden onChange={readFile} />
     </div>
   );
 }

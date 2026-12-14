@@ -1,10 +1,9 @@
-import { readFileSync } from 'node:fs';
-import { expect, launch, makePhoto, offlineReady, openTemplate, test, unpackV1 } from './helpers.js';
+import { expect, launch, makePhoto, offlineReady, openTemplate, readDownload, test, unpackV1 } from './helpers.js';
 
 const exportFile = async page => {
   const download = page.waitForEvent('download');
   await page.getByRole('button', { name: /Export observations|⬇ Back up/ }).click();
-  return JSON.parse(readFileSync(await (await download).path(), 'utf8'));
+  return readDownload(await (await download).path());
 };
 
 test('a phone with V1 keeps every record after updating, and after going back', async ({ phone, site }) => {
@@ -70,34 +69,5 @@ test('a phone with V1 keeps every record after updating, and after going back', 
     await expect(page.locator('.record')).toHaveCount(6);
     expect(await exportFile(page)).toEqual(all);
   });
-  v1.remove();
-});
-
-test('a file exported by V1 can be restored on a new phone', async ({ phone, site }) => {
-  const v1 = unpackV1();
-  const page = phone.pages()[0] ?? await phone.newPage();
-  page.on('dialog', d => d.accept());
-  site.folder = v1.folder;
-  await launch(page, site);
-  const photo = [...await makePhoto(page, 900, 700)];
-  await page.evaluate(bytes => EcoDB.save({
-    id: 'old', type: 'reptile', species: 'From V1', location: 'River', notes: '', details: { Habitat: 'Bank' },
-    gps: { lat: -3, lon: -60, acc: 5, alt: null, time: '2026-12-12T10:00:00.000Z' },
-    photos: [{ blob: new Blob([new Uint8Array(bytes)], { type: 'image/jpeg' }), type: 'image/jpeg', takenAt: '2026-12-12T10:00:00.000Z' }],
-    audio: [{ blob: new Blob(['sound'], { type: 'audio/webm;codecs=opus' }), type: 'audio/webm;codecs=opus', duration: 3 }],
-    createdAt: '2026-12-12T10:00:00.000Z',
-  }), photo);
-  await page.getByRole('button', { name: 'Saved Records' }).click();
-  const exported = await exportFile(page);
-
-  await page.evaluate(() => EcoDB.clear()); // stands in for a new phone
-  site.folder = 'dist';
-  await launch(page, site);
-  await expect(page.locator('#root')).toBeAttached();
-  await page.getByRole('button', { name: 'Saved Records' }).click();
-  await page.locator('input[type=file]').setInputFiles({ name: 'v1.json', mimeType: 'application/json', buffer: Buffer.from(JSON.stringify(exported)) });
-  await page.getByRole('button', { name: 'Add 1' }).click();
-  await expect(page.locator('.record')).toContainText('From V1');
-  expect(await exportFile(page)).toEqual(exported);
   v1.remove();
 });

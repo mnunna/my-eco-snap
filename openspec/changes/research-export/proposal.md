@@ -10,7 +10,7 @@ A researcher told us they write on paper and then type it all in at the lab. V1 
 - Columns use Darwin Core names, the standard used by GBIF: date, latitude, longitude, GPS accuracy, name, behavior, habitat, notes, file names.
 - EcoSnap-only fields, such as leaf shape, get clear extra columns.
 - Uses the phone's share sheet where available, or downloads the file.
-- The JSON backup stays, for restoring.
+- The backup ZIP stays, for restoring. Consider adding the spreadsheet to it instead of making a second kind of file.
 
 ## Reuse
 

@@ -26,9 +26,8 @@ The app SHALL let the user delete one observation or all of them, and SHALL ask 
 - **WHEN** the user taps Clear all and some observations are not backed up
 - **THEN** the app says how many, and offers to back up, delete everything or cancel
 
-### Requirement: JSON export
-The app SHALL export all observations, including photos and voice notes, as one JSON file in the same format as V1, with an updated time added to edited observations.
+## REMOVED Requirements
 
-#### Scenario: Exporting offline
-- **WHEN** the user backs up with no internet connection
-- **THEN** a JSON file with the date in its name is downloaded with every observation and its media
+### Requirement: JSON export
+**Reason**: Replaced by the ZIP backup, which is smaller and holds photos and voice notes as ordinary files.
+**Migration**: Use Back up in the notebook. JSON files from earlier versions cannot be restored; records on the device can be backed up again.

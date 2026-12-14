@@ -1,4 +1,5 @@
 import { test as base, expect } from '@playwright/test';
+import { strFromU8, unzipSync } from 'fflate';
 import { execFileSync } from 'node:child_process';
 import { mkdirSync, mkdtempSync, readFileSync, rmSync, statSync } from 'node:fs';
 import { createServer } from 'node:http';
@@ -71,6 +72,17 @@ export const test = base.extend({
   },
 });
 export { expect };
+
+// Reads a downloaded backup into plain data, with each photo and voice note as text.
+// V1 exported JSON like that already, so the two can be compared.
+export function readDownload(path) {
+  const bytes = readFileSync(path);
+  if (bytes[0] === 0x5b) return JSON.parse(bytes); // "[": a V1 export
+  const files = unzipSync(bytes);
+  const inline = ({ file, ...item }) => ({ ...item, blob: `data:${item.type};base64,${Buffer.from(files[file]).toString('base64')}` });
+  return JSON.parse(strFromU8(files['observations.json'])).observations
+    .map(record => ({ ...record, photos: record.photos.map(inline), audio: record.audio.map(inline) }));
+}
 
 export const offlineReady = page => page.evaluate(async () => {
   await navigator.serviceWorker.ready;

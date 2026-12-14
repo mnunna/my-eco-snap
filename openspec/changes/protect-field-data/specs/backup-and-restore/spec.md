@@ -7,7 +7,7 @@ Lets a researcher keep a copy of every observation outside the browser and load 
 ## ADDED Requirements
 
 ### Requirement: Backup file
-The app SHALL save all observations, with their photos and voice notes, as one dated file, with or without a connection.
+The app SHALL save all observations, with their photos and voice notes, as one dated ZIP file, with or without a connection. Photos and voice notes in it SHALL be ordinary files that open without the app.
 
 #### Scenario: Backing up
 - **WHEN** the user taps Back up
@@ -25,7 +25,7 @@ The app SHALL show which observations are not in a backup. An observation counts
 - **THEN** it shows as not backed up again
 
 ### Requirement: Restoring
-The app SHALL load observations from a backup file, including files exported by V1. It SHALL show what it found before changing anything.
+The app SHALL load observations from a backup file. It SHALL show what it found before changing anything.
 
 #### Scenario: New phone
 - **WHEN** the user restores a backup on a device with no observations
@@ -44,6 +44,10 @@ The app SHALL NOT change any stored observation when a file cannot be read. It S
 
 #### Scenario: Not a backup file
 - **WHEN** the user chooses a file that is not an EcoSnap backup
+- **THEN** the app says so and the notebook is unchanged
+
+#### Scenario: Newer backup
+- **WHEN** the file was made by a version of the app with a newer backup format
 - **THEN** the app says so and the notebook is unchanged
 
 #### Scenario: One damaged observation

@@ -1,3 +1,4 @@
+import { strToU8, zipSync } from 'fflate';
 import { readFileSync } from 'node:fs';
 import { expect, makePhoto, openTemplate, test } from './helpers.js';
 
@@ -24,8 +25,8 @@ const download = async action => {
   return (await waiting).path();
 };
 const restore = file => page.locator('input[type=file]').setInputFiles(
-  typeof file === 'string' ? { name: 'b.json', mimeType: 'application/json', buffer: readFileSync(file) } : file);
-const textFile = text => ({ name: 'b.json', mimeType: 'application/json', buffer: Buffer.from(text) });
+  typeof file === 'string' ? { name: 'b.zip', mimeType: 'application/zip', buffer: readFileSync(file) } : file);
+const zipFile = bytes => ({ name: 'b.zip', mimeType: 'application/zip', buffer: Buffer.from(bytes) });
 
 test.describe('drafts', () => {
   test('leaving right after typing keeps everything, for each template', async () => {
@@ -234,10 +235,12 @@ test.describe('backup and restore', () => {
   test('wrong and damaged files change nothing they should not', async () => {
     await add('Safe');
     await button(/Saved Records/).click();
-    await restore(textFile('not a backup'));
+    await restore(zipFile('not a backup'));
     await expect(page.locator('.backup')).toContainText('not an EcoSnap backup file. Nothing was changed.');
     const good = { id: 'g', type: 'animal', species: 'Good', createdAt: '2026-12-01T10:00:00.000Z' };
-    await restore(textFile(JSON.stringify([good, { id: 'bad' }])));
+    await restore(zipFile(zipSync({
+      'observations.json': strToU8(JSON.stringify({ app: 'EcoSnap', format: 1, observations: [good, { id: 'bad' }] })),
+    })));
     await expect(page.locator('.backup')).toContainText('1 observation damaged');
     await button('Add 1').click();
     await expect(page.locator('.record h3')).toHaveText([/Safe/, /Good/]);

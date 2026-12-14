@@ -1,5 +1,4 @@
-import { readFileSync } from 'node:fs';
-import { expect, launch, makePhoto, offlineReady, openTemplate, test } from './helpers.js';
+import { expect, launch, makePhoto, offlineReady, openTemplate, readDownload, test } from './helpers.js';
 
 let page, dialogs;
 test.beforeEach(async ({ phone, site }) => {
@@ -180,8 +179,8 @@ test('works with no signal: open, save, read, export and share', async ({ site }
   const download = page.waitForEvent('download');
   await page.getByRole('button', { name: '⬇ Back up' }).click();
   const file = await download;
-  expect(file.suggestedFilename()).toMatch(/^ecosnap-backup-\d{4}-\d\d-\d\d\.json$/);
-  expect(JSON.parse(readFileSync(await file.path(), 'utf8'))[0].species).toBe('Offline gecko');
+  expect(file.suggestedFilename()).toMatch(/^ecosnap-backup-\d{4}-\d\d-\d\d\.zip$/);
+  expect(readDownload(await file.path())[0].species).toBe('Offline gecko');
 
   await page.goto(site.url + '/share');
   await expect(page.getByRole('img', { name: /QR code/ })).toBeVisible();
