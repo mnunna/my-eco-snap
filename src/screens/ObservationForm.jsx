@@ -2,8 +2,8 @@ import { useEffect, useRef, useState } from 'react';
 import FieldTools from '../components/FieldTools.jsx';
 import { useDraft } from '../components/useDraft.js';
 import { useVoiceRecorder } from '../components/useVoiceRecorder.js';
-import { getRecord, saveRecord } from '../lib/db.js';
-import { track } from '../lib/extras.js';
+import { changeRecord, getRecord, saveRecord } from '../lib/db.js';
+import { settled, track } from '../lib/extras.js';
 import { findPosition, gpsLocationText } from '../lib/gps.js';
 import { readPhotos } from '../lib/photos.js';
 import { buildRecord, emptyDraft, isUnchanged, recordToDraft, updateRecord } from '../lib/records.js';
@@ -27,7 +27,8 @@ export default function ObservationForm({ type, recordId, online, back, replace 
   const [record, setRecord] = useState(null);
   const [missing, setMissing] = useState(false);
   useEffect(() => {
-    if (recordId) getRecord(recordId).then(found => (found ? setRecord(found) : setMissing(true)), () => setMissing(true));
+    // Waits for a voice note that is still being stored.
+    if (recordId) settled().then(() => getRecord(recordId)).then(found => (found ? setRecord(found) : setMissing(true)), () => setMissing(true));
   }, [recordId]);
 
   if (missing) {
@@ -39,7 +40,8 @@ export default function ObservationForm({ type, recordId, online, back, replace 
     );
   }
   if (recordId && !record) return null;
-  return <Form type={type} record={record} online={online} back={back} replace={replace} />;
+  // A template that is already saved wins, also when going back to the template list.
+  return <Form type={record?.type || type} record={record} online={online} back={back} replace={replace} />;
 }
 
 function Form({ type, record, online, back, replace }) {
@@ -87,7 +89,8 @@ function Form({ type, record, online, back, replace }) {
     event.preventDefault();
     if (saving.current) return;
     if (voice.recording) { alert('Stop the voice recording before saving.'); return; }
-    if (!draft.name.trim()) {
+    const nameless = record && !record.species; // a Quick Capture may stay without a name
+    if (!draft.name.trim() && !nameless) {
       setNameMissing(true);
       nameInput.current.focus();
       return;
@@ -96,7 +99,15 @@ function Form({ type, record, online, back, replace }) {
     try {
       await photoWork.current;
       form.pause();
-      await saveRecord(record ? updateRecord(record, form.latest()) : buildRecord(type, form.latest()));
+      const latest = form.latest();
+      if (record) {
+        await changeRecord(record.id, (stored = record) => updateRecord({ ...stored, type }, {
+          ...latest,
+          gps: latest.gps || (latest.gpsRemoved ? null : stored.gps), // may have arrived while the form was open
+        }));
+      } else {
+        await saveRecord(buildRecord(type, latest));
+      }
       await form.remove();
       navigator.storage?.persist?.().catch(() => {}); // ask the browser not to clear our data
       replace('saved', { edited: Boolean(record) });
@@ -153,7 +164,7 @@ function Form({ type, record, online, back, replace }) {
           </div>
           <FieldTools draft={draft} voice={voice} gpsMessage={gpsMessage} online={online}
             onPhotos={addPhotos} onGps={addGps}
-            onRemoveGps={() => update({ gps: null })}
+            onRemoveGps={() => update({ gps: null, gpsRemoved: true })}
             onRemovePhoto={photo => update(old => ({ photos: old.photos.filter(p => p !== photo) }))}
             onRemoveClip={clip => update(old => ({ audio: old.audio.filter(c => c !== clip) }))} />
           <button className="btn primary" type="submit">{record ? '✓ Save changes' : '✓ Save observation'}</button>

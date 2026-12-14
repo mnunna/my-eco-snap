@@ -20,6 +20,12 @@ export function buildRecord(type, draft, id = crypto.randomUUID(), now = new Dat
   };
 }
 
+// A Quick Capture: the photo comes first, the template and name later.
+export const buildQuickRecord = (photos, now = new Date(), id = crypto.randomUUID()) => ({
+  id, type: '', species: '', location: '', notes: '', details: {}, gps: null, photos, audio: [], createdAt: now.toISOString(),
+});
+export const needsDetails = record => !record.type || !record.species;
+
 // Opens a saved record in the form.
 export const recordToDraft = record => ({
   name: record.species, location: record.location || '', details: { ...record.details }, notes: record.notes || '',

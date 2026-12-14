@@ -55,8 +55,9 @@ export function useDraft(type, recordId, start) {
     loadDraft(key).catch(() => null).then(stored => {
       if (!current) return;
       if (stored) {
-        const { name, location, details, notes, gps, photos, audio } = stored;
-        box.draft = { name, location, details, notes, gps, photos, audio };
+        const { name, location, details, notes, gps, gpsRemoved, photos, audio } = stored;
+        // A position can be added to the saved record after this draft was written.
+        box.draft = { name, location, details, notes, gps: gps || (gpsRemoved ? null : box.start.gps), gpsRemoved, photos, audio };
         box.media = { photos, audio };
       } else {
         box.draft = box.start;

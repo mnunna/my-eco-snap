@@ -1,15 +1,20 @@
 import { gpsText, mapUrl } from '../lib/gps.js';
+import { needsDetails } from '../lib/records.js';
 import { LOCATION_FIELD, templates } from '../lib/templates.js';
 import { Photo, VoiceClip } from './Media.jsx';
 
 export default function RecordCard({ record, online, backedUp, hasDraft, onEdit, onDelete }) {
   const template = templates[record.type];
+  const waiting = needsDetails(record);
+  const title = record.species || 'Quick Capture';
   return (
     <article className="record">
-      <h3>{template?.icon || '🌿'} {record.species}</h3>
-      <small>{new Date(record.createdAt).toLocaleString()} · {template?.name || record.type}</small>
-      {record.updatedAt && <small className="edited">Edited {new Date(record.updatedAt).toLocaleString()}</small>}
+      <h3>{template?.icon || (record.type ? '🌿' : '📷')} {title}</h3>
+      <small>{new Date(record.createdAt).toLocaleString()}{record.type && ` · ${template?.name || record.type}`}</small>
+      {record.type && record.updatedAt && <small className="edited">Edited {new Date(record.updatedAt).toLocaleString()}</small>}
       <div className="tags">
+        {waiting && <span className="tag warn">Needs details</span>}
+        {waiting && !record.gps && <span className="tag">No position</span>}
         {!backedUp && <span className="tag">Not backed up</span>}
         {hasDraft && <span className="tag warn">Unsaved changes</span>}
       </div>
@@ -24,12 +29,12 @@ export default function RecordCard({ record, online, backedUp, hasDraft, onEdit,
       {record.notes && <p>Notes: {record.notes}</p>}
       {record.photos?.length > 0 && (
         <div className="photo-list">
-          {record.photos.map((photo, i) => <Photo key={i} photo={photo} alt={`${record.species} photo ${i + 1}`} />)}
+          {record.photos.map((photo, i) => <Photo key={i} photo={photo} alt={`${title} photo ${i + 1}`} />)}
         </div>
       )}
       {record.audio?.map((clip, i) => <VoiceClip key={i} clip={clip} />)}
       <div className="card-btns">
-        {template && <button className="card-btn" onClick={onEdit}>{hasDraft ? 'Continue editing' : 'Edit'}</button>}
+        {(template || !record.type) && <button className="card-btn" onClick={onEdit}>{hasDraft ? 'Continue editing' : waiting ? 'Add details' : 'Edit'}</button>}
         <button className="card-btn del-one" onClick={onDelete}>Delete</button>
       </div>
     </article>

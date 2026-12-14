@@ -1,19 +1,23 @@
 import { useEffect, useState } from 'react';
-import { listDrafts } from '../lib/extras.js';
+import { draftKey, listDrafts } from '../lib/extras.js';
 import { templates } from '../lib/templates.js';
 
-export default function ChooseTemplate({ home, show }) {
+// With a recordId, the template is for a Quick Capture that is already saved.
+export default function ChooseTemplate({ recordId, home, back, show }) {
   const [drafts, setDrafts] = useState([]); // templates with an unfinished draft
-  useEffect(() => { listDrafts().then(list => setDrafts(list.map(draft => draft.key))).catch(() => {}); }, []);
+  useEffect(() => { listDrafts().then(list => setDrafts(list
+    .filter(draft => draft.key === draftKey(draft.type, recordId)).map(draft => draft.type))).catch(() => {}); }, [recordId]);
 
   return (
     <section className="screen">
-      <button className="back" onClick={home}>← Home</button>
+      {recordId
+        ? <button className="back" onClick={back}>← Back</button>
+        : <button className="back" onClick={home}>← Home</button>}
       <h2>Choose a template</h2>
       <p className="muted">What did you discover?</p>
       <div className="choices">
         {Object.entries(templates).map(([type, template]) => (
-          <button key={type} type="button" className="choice" onClick={() => show('form', { type })}>
+          <button key={type} type="button" className="choice" onClick={() => show('form', { type, recordId })}>
             <span className="emoji">{template.icon}</span>
             <span>{`${template.name} observation`}</span>
             {drafts.includes(type) && <span className="tag warn">Draft</span>}

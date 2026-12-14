@@ -28,7 +28,7 @@ export function track(work) {
   work.then(done, done);
   return work;
 }
-async function settled() {
+export async function settled() {
   while (unfinished.size) await Promise.allSettled([...unfinished]);
   await queue;
 }
@@ -38,6 +38,17 @@ export const saveDraft = (draft, media) => inOrder(() =>
   run(['drafts', 'draftMedia'], 'readwrite', store => {
     store('drafts').put(draft);
     if (media) store('draftMedia').put({ key: draft.key, ...media });
+  }));
+
+// Adds a voice note to the unsaved changes of a record, if there are any. Otherwise saving them would drop it.
+export const addClipToDraft = (key, clip) => inOrder(() =>
+  run('draftMedia', 'readwrite', store => {
+    const reading = store('draftMedia').get(key);
+    reading.onsuccess = () => {
+      const media = reading.result;
+      if (media) store('draftMedia').put({ ...media, audio: [...media.audio, clip] });
+    };
+    return reading;
   }));
 
 export const deleteDraft = key => inOrder(() =>
