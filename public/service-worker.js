@@ -43,6 +43,9 @@ async function openPage(req, url) {
 // Other files: use the saved copy at once and refresh it in the background.
 async function getFile(req) {
   const saved = await caches.match(req, { ignoreSearch: true });
+  // Never refresh the file list by itself: it must describe the files saved with it.
+  // An update brings its own list and files together.
+  if (saved && new URL(req.url).pathname === '/files.js') return saved;
   const fresh = fetch(req).then(res => {
     if (res.ok) {
       const copy = res.clone();

@@ -21,6 +21,10 @@ Every screen SHALL show one label: OFFLINE with no connection, "Ready for offlin
 - **WHEN** the app is not saved and there is no connection
 - **THEN** the app says that internet is needed once
 
+#### Scenario: Updated while open
+- **WHEN** a new version replaces the saved files while the app is open, and the user moves between screens
+- **THEN** the app checks the new version's files, and still says it is ready
+
 ## ADDED Requirements
 
 ### Requirement: Opens with a weak signal
