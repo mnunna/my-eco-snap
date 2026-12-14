@@ -11,7 +11,7 @@ import { findPosition, gpsLocationText } from '../lib/gps.js';
 import { readPhotos } from '../lib/photos.js';
 import { addPosition } from '../lib/quick.js';
 import { buildRecord, emptyDraft, isUnchanged, recordToDraft, updateRecord } from '../lib/records.js';
-import { artwork, choices, hasCount, locationLabel, NAME_FIELD, templates } from '../lib/templates.js';
+import { artwork, choicesFor, hasCount, locationLabel, NAME_FIELD, templates } from '../lib/templates.js';
 
 // One labeled line of the journal. `number` picks the icon artwork.
 function Row({ type, number, label, id, invalid, children }) {
@@ -148,7 +148,7 @@ function Form({ type, record, focus, online, back, replace }) {
       <button className="back" onClick={back}>← Back</button>
       {record && <p className="notice">Editing an observation from {new Date(record.createdAt).toLocaleString()}</p>}
       {form.continued && <p className="notice">Your unsaved {record ? 'changes are' : 'draft is'} back.</p>}
-      <form className={'journal j-' + type} noValidate onSubmit={save}>
+      <form className={'journal j-' + (template.look || type)} noValidate onSubmit={save}>
         <h2 className="sr-only form-title">{template.name} observation</h2>
         <img className="j-head" src={artwork(type, 'head.jpg')} alt={`EcoSnap Field Journal — ${template.name} observation`} />
         <div className="j-body">
@@ -164,6 +164,7 @@ function Form({ type, record, focus, online, back, replace }) {
                 <button type="button" className="gps-mini" title="Use GPS location" aria-label="Use GPS location" onClick={addGps}>📍</button>
               </Row>
               {template.details.map((field, i) => {
+                const options = choicesFor(type, field);
                 const value = draft.details[field] || '';
                 const change = text => update(old => ({ details: { ...old.details, [field]: text } }));
                 return (
@@ -171,7 +172,7 @@ function Form({ type, record, focus, online, back, replace }) {
                     <Row type={type} number={i + 2} label={field} id={'detail' + i}>
                       <input id={'detail' + i} maxLength={160} autoComplete="off" value={value} onChange={e => change(e.target.value)} />
                     </Row>
-                    {choices[field] && <Choices field={field} options={choices[field]} value={value} onChange={change} />}
+                    {options && <Choices field={field} options={options} value={value} onChange={change} />}
                   </Fragment>
                 );
               })}

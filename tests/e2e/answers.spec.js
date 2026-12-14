@@ -61,6 +61,16 @@ test('a count starts empty, survives leaving the form, and can be cleared later'
   await expect(page.locator('.record')).not.toContainText('Count');
 });
 
+test('a frog that was heard needs only taps and a name, with no signal', async ({ site }) => {
+  await site.goDark();
+  await openTemplate(page, 'Amphibian');
+  for (const answer of ['Adult', 'Pond edge', 'Heard']) await button(answer).click();
+  await page.locator('#name').fill('Glass frog');
+  await save();
+  await button('View field notebook').click();
+  for (const text of ['🐸 Glass frog', 'Life stage: Adult', 'Habitat: Pond edge', 'Seen or heard: Heard']) await expect(page.locator('.record')).toContainText(text);
+});
+
 test('Carbon Cycle has no count', async () => {
   await openTemplate(page, 'Carbon Cycle');
   await expect(button('Decay')).toBeVisible();

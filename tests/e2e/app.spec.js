@@ -15,15 +15,18 @@ for (const [name, fields] of Object.entries({
   Plant: ['Leaf shape:', 'Leaf color:', 'Plant height:'],
   Animal: ['Animal type', 'Behavior', 'Habitat'],
   Reptile: ['Skin pattern:', 'Habitat:', 'Movement:'],
+  Fungi: ['Growing on', 'Nearby tree', 'Specimen kept'],
+  Amphibian: ['Life stage', 'Habitat', 'Seen or heard'],
   'Carbon Cycle': ['Observation type', 'Carbon source', 'Environmental impact'],
 })) {
   test(`${name}: every field is saved and shown`, async () => {
     await openTemplate(page, name);
     const place = fields.join().includes('Habitat') ? 'Location' : 'Location / habitat'; // never asked twice
     const colon = fields[0].endsWith(':') ? ':' : '';
-    await page.getByLabel('Discovery name' + colon, { exact: true }).fill('My find');
-    await page.getByLabel(place + colon, { exact: true }).fill('By the stream');
-    for (const field of fields) await page.getByLabel(field, { exact: true }).fill('value of ' + field);
+    const box = name => page.getByRole('textbox', { name, exact: true }); // as a screen reader finds it
+    await box('Discovery name' + colon).fill('My find');
+    await box(place + colon).fill('By the stream');
+    for (const field of fields) await box(field).fill('value of ' + field);
     await page.locator('#notes').fill('Line one\nLine two');
     expect(await page.locator('form img').evaluateAll(imgs => imgs.filter(i => i.complete && !i.naturalWidth).length)).toBe(0);
     await save();

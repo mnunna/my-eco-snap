@@ -45,6 +45,15 @@ test('a count has the standard column, and is empty when nobody counted', () => 
   expect(carbon).not.toHaveProperty('individualCount');
 });
 
+test('Fungi and Amphibian are rows in the observations spreadsheet', () => {
+  const [fungus, frog] = sightings(
+    record({ type: 'fungi', details: { 'Growing on': 'Dead wood', 'Nearby tree': 'Kapok', 'Specimen kept': 'Yes' } }),
+    record({ id: 'b', type: 'amphibian', details: { 'Life stage': 'Adult', Habitat: 'Pond edge', 'Seen or heard': 'Heard' } }),
+  );
+  expect(fungus).toMatchObject({ ecosnapTemplate: 'Fungi', growingOn: 'Dead wood', nearbyTree: 'Kapok', specimenKept: 'Yes', lifeStage: '' });
+  expect(frog).toMatchObject({ ecosnapTemplate: 'Amphibian', lifeStage: 'Adult', habitat: 'Pond edge', seenOrHeard: 'Heard' });
+});
+
 test('times show the local hour and stay exact', () => {
   for (const time of ['2026-12-14T15:04:05.000Z', '2026-07-01T00:30:00.000Z']) {
     const text = localTime(time);
