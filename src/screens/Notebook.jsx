@@ -1,10 +1,12 @@
 import { useRef, useState } from 'react';
 import BackupCard from '../components/BackupCard.jsx';
 import RecordCard from '../components/RecordCard.jsx';
+import SampleData from '../components/SampleData.jsx';
 import { useRecordsChanged } from '../components/useRecordsChanged.js';
 import { clearRecords, deleteRecord, listRecords } from '../lib/db.js';
 import { deleteDraft, draftKey, listDrafts, notBackedUp } from '../lib/extras.js';
 import { needsDetails } from '../lib/records.js';
+import { isSample } from '../lib/sample.js';
 import { categories, categoryOf } from '../lib/summary.js';
 
 const editKey = record => draftKey(record.type, record.id);
@@ -49,6 +51,7 @@ export default function Notebook({ waiting, category, online, home, back, show, 
     const type = record.type || drafts.get(editKey(record));
     show(type ? 'form' : 'choose', { type, recordId: record.id, focus });
   }
+  const samples = records?.filter(isSample).length;
   const filtered = Boolean(waiting || category);
   const shown = records?.filter(record => (!waiting || needsDetails(record)) && (!category || categoryOf(record) === category));
 
@@ -62,6 +65,7 @@ export default function Notebook({ waiting, category, online, home, back, show, 
       {filtered && <button className="card-btn" onClick={() => replace('notebook')}>Show all observations</button>}
       {!filtered && records?.length > 0 && <button className="card-btn" onClick={() => show('dashboard')}>📊 Dashboard</button>}
       {problem && <p>{problem}</p>}
+      {samples > 0 && !filtered && <SampleData count={samples} />}
       {records && !filtered && <BackupCard total={records.length} unsafe={unsafe.size} onChange={load} startBackup={startBackup} />}
       {shown?.length === 0 && <p className="muted">{waiting ? '✓ Nothing is waiting for details.' : category ? 'No observations in this category.' : 'No observations yet. Go to the home screen to start.'}</p>}
       {shown?.map(record => (
@@ -70,6 +74,7 @@ export default function Notebook({ waiting, category, online, home, back, show, 
           onEdit={focus => edit(record, focus)}
           onDelete={() => confirm('Delete this observation?') && remove(() => deleteRecord(record.id), [record])} />
       ))}
+      {samples === 0 && !filtered && <SampleData count={0} />}
       {records?.length > 0 && !filtered && !clearing && (
         <button className="btn danger" onClick={() => setClearing(true)}>Clear all local observations</button>
       )}

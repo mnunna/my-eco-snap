@@ -18,6 +18,7 @@ export default function RecordCard({ record, online, backedUp, hasDraft, onEdit,
       <small>{new Date(record.createdAt).toLocaleString()}{record.type && ` · ${template?.name || record.type}`}</small>
       {record.type && record.updatedAt && record.updatedAt !== record.addedAt && <small className="edited">Edited {new Date(record.updatedAt).toLocaleString()}</small>}
       <div className="tags">
+        {record.sample && <span className="tag warn">Sample</span>}
         {waiting && <span className="tag warn">Needs details</span>}
         {waiting && !record.gps && <span className="tag">No position</span>}
         {!backedUp && <span className="tag">Not backed up</span>}

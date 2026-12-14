@@ -107,9 +107,15 @@ async function tour(page, site, look) {
   await button('📊 Dashboard').click();
   await expect(page.locator('.bars')).toHaveCount(2);
   await look('dashboard');
-  await button('Show sample data for a demo').click();
+  await button('Load sample data').click();
+  await expect(page.getByText('Sample data is loaded')).toBeVisible();
   await look('dashboard with sample data');
+  await button('← Back').click();
+  await expect(page.locator('.record')).toHaveCount(TYPES.length + 1 + 14);
+  await look('notebook with sample data');
+  await button('📊 Dashboard').click();
   await button('Remove sample data').click();
+  await expect(button('Load sample data')).toBeVisible();
   await button(/Reptile/).click();
   await expect(page.locator('.record')).toHaveCount(1);
   await look('one category');

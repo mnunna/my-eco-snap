@@ -21,6 +21,7 @@ export const changeRecord = (id, change) => run(STORE, 'readwrite', store => {
   return reading;
 });
 export const deleteRecord = id => run(STORE, 'readwrite', store => store(STORE).delete(id));
+export const deleteRecords = ids => run(STORE, 'readwrite', store => { for (const id of ids) store(STORE).delete(id); });
 export const clearRecords = () => run(STORE, 'readwrite', store => store(STORE).clear());
 
 // Saves them all, or none if anything goes wrong.
