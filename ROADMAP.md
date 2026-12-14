@@ -20,7 +20,7 @@ EcoSnap V1 is an offline field notebook. V2 makes it a **field research assistan
 
 1. **Web app only.** EcoSnap runs in any modern mobile browser. App store review takes too long for our schedule, and a QR code gets someone started in seconds. Eco Note, our native app, stays a source of ideas.
 2. **Move to React and Vite.** Our best reusable work (map, species suggestions, export) is already in React, and V2 has many more screens than V1. Reasons and risks are in [docs/analysis.md](docs/analysis.md#why-react).
-3. **V1 stays live until the team approves V2.** The review uses a separate preview link, so people using the QR code are not affected.
+3. **V2 is live on myecosnap.com.** We first planned to keep V1 live until the team approved V2, and changed that on December 14. Netlify publishes `main` automatically, so every merge reaches people using the QR code. Test on the pull request's preview link before merging. V1 is kept as the `v1.0` tag.
 
 ## This week: core V2, ready for Friday
 
@@ -46,7 +46,7 @@ Drafts, editing, Quick Capture, the completeness check and Field Mode are the co
 
 Each person uses their own phone, with both iPhone and Android covered:
 
-- [ ] Open the preview link, then turn on airplane mode and reopen it
+- [ ] Open myecosnap.com, then turn on airplane mode and reopen it
 - [ ] Quick Capture something, then fill in the details later
 - [ ] Start a form, leave it, come back: nothing is lost
 - [ ] Use Field Mode with gloves or wet hands
@@ -59,7 +59,6 @@ Each person uses their own phone, with both iPhone and Android covered:
 | Item | Proposal | Effort |
 |---|---|---|
 | Fix what the team review and outside testers found | Feedback log in [docs/story.md](docs/story.md) | First priority |
-| Publish V2 to myecosnap.com once the team approves | | Low |
 | Observation map that still shows pins offline | [observation-map](openspec/changes/observation-map/proposal.md) | Medium |
 | Species name suggestions, offline | [species-suggestions](openspec/changes/species-suggestions/proposal.md) | Medium |
 | Compare V1 and V2 with three to five people | Table in [docs/story.md](docs/story.md) | Low |
