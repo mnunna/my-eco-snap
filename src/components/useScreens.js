@@ -1,14 +1,16 @@
 import { useEffect, useState } from 'react';
 
 const HOME = { screen: 'home', depth: 0 };
+// Earlier versions had an 'offline' screen, which a phone may still have in its history.
+const fromHistory = state => (state?.screen && state.screen !== 'offline' ? state : HOME);
 
 // Moves between screens and keeps them in the browser's history, so the phone's Back button works.
 export function useScreens() {
-  const [view, setView] = useState(() => (history.state?.screen ? history.state : HOME));
+  const [view, setView] = useState(() => fromHistory(history.state));
 
   useEffect(() => {
     history.scrollRestoration = 'manual';
-    const onBack = e => setView(e.state?.screen ? e.state : HOME);
+    const onBack = e => setView(fromHistory(e.state));
     window.addEventListener('popstate', onBack);
     return () => window.removeEventListener('popstate', onBack);
   }, []);

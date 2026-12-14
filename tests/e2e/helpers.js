@@ -14,8 +14,10 @@ const TYPES = {
 // A small stand-in for Netlify: serves a folder, "/share" finds share.html, and /api/visit is counted.
 // The folder can be swapped, to act out publishing a new version at the same address.
 async function startSite(folder) {
-  const site = { folder, visits: [] };
-  const server = createServer((req, res) => {
+  const site = { folder, visits: [], stalled: false };
+  const held = [];
+  function answer(req, res) {
+    if (site.stalled) { held.push([req, res]); return; } // one bar of signal: connected, but no answer comes
     const path = new URL(req.url, 'http://x').pathname;
     if (path === '/api/visit') {
       let body = '';
@@ -28,12 +30,14 @@ async function startSite(folder) {
     if (!file) { res.writeHead(404).end(); return; }
     res.writeHead(200, { 'Content-Type': TYPES[extname(file)] || 'application/octet-stream', 'Cache-Control': 'max-age=0, must-revalidate' });
     res.end(readFileSync(file));
-  });
+  }
+  const server = createServer(answer);
   await new Promise(done => server.listen(0, '127.0.0.1', done));
   const port = server.address().port;
   site.url = `http://localhost:${port}`;
   // Turning the server off is the strictest "no signal": nothing can answer.
   site.goDark = () => new Promise(done => { server.close(done); server.closeAllConnections(); });
+  site.resume = () => { site.stalled = false; for (const request of held.splice(0)) answer(...request); };
   site.comeBack = () => new Promise(done => server.listen(port, '127.0.0.1', done));
   site.stop = () => (server.listening ? site.goDark() : undefined);
   return site;

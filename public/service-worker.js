@@ -22,20 +22,22 @@ self.addEventListener('fetch', e => {
   e.respondWith(req.mode === 'navigate' ? openPage(req, url) : getFile(req));
 });
 
-// Pages: try the network first so updates arrive, then the saved copy.
+// Pages: try the network first so updates arrive, then the saved copy. With a very
+// weak signal the network may never answer, so a saved page waits only this long.
+const WAIT = 4000;
 async function openPage(req, url) {
-  try {
-    const res = await fetch(req);
+  const saved = await caches.match(req, { ignoreSearch: true })
+    || await caches.match(url.pathname + '.html'); // "/share" is saved as "/share.html"
+  const fresh = fetch(req).then(res => {
     if (res.ok && (url.pathname === '/' || url.pathname === '/index.html')) {
       const copy = res.clone();
       caches.open(CACHE).then(c => c.put('./', copy));
     }
     return res;
-  } catch {
-    return await caches.match(req, { ignoreSearch: true })
-      || await caches.match(url.pathname + '.html') // "/share" is saved as "/share.html"
-      || await caches.match('./');
-  }
+  });
+  if (!saved) return fresh.catch(() => caches.match('./'));
+  const tooSlow = new Promise(done => setTimeout(done, WAIT, saved));
+  return Promise.race([fresh, tooSlow]).catch(() => saved);
 }
 
 // Other files: use the saved copy at once and refresh it in the background.

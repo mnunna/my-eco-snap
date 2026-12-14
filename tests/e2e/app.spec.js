@@ -163,8 +163,7 @@ test('deleting asks first', async () => {
 
 test('works with no signal: open, save, read, export and share', async ({ site }) => {
   await offlineReady(page);
-  await page.getByRole('button', { name: 'Offline Mode' }).click();
-  await expect(page.getByText('Ready ✓')).toBeVisible();
+  await expect(page.getByText('✓ Ready for offline')).toBeVisible();
   await site.goDark();
 
   await launch(page, site);
@@ -182,37 +181,15 @@ test('works with no signal: open, save, read, export and share', async ({ site }
   expect(file.suggestedFilename()).toMatch(/^ecosnap-backup-\d{4}-\d\d-\d\d\.zip$/);
   expect(readDownload(await file.path())[0].species).toBe('Offline gecko');
 
-  await page.goto(site.url + '/share');
+  await launch(page, site);
+  await page.getByRole('link', { name: 'Share EcoSnap' }).click();
   await expect(page.getByRole('img', { name: /QR code/ })).toBeVisible();
   expect(await page.locator('img').evaluate(i => i.naturalWidth)).toBeGreaterThan(0);
-});
-
-test('the status follows the connection', async ({ phone }) => {
-  await expect(page.locator('.status')).toHaveText('ONLINE');
-  await phone.setOffline(true);
-  await expect(page.locator('.status')).toHaveText('OFFLINE');
-  await phone.setOffline(false);
-  await expect(page.locator('.status')).toHaveText('ONLINE');
 });
 
 test('a visit is counted without any observation data', async ({ site }) => {
   await expect.poll(() => site.visits.length).toBeGreaterThan(0);
   expect(Object.keys(site.visits[0]).sort()).toEqual(['installed', 'source', 'visitorId']);
-});
-
-test('the Offline Mode screen can save the app again and counts records', async () => {
-  await offlineReady(page);
-  await openTemplate(page, 'Plant');
-  await page.locator('#name').fill('Moss');
-  await save();
-  await page.getByRole('button', { name: 'Back to home' }).click();
-  await page.evaluate(async () => { for (const key of await caches.keys()) await caches.delete(key); });
-  await page.getByRole('button', { name: 'Offline Mode' }).click();
-  await expect(page.getByText('Not yet')).toBeVisible();
-  await expect(page.locator('.off-row').last()).toHaveText('Records on this device1');
-  await page.getByRole('button', { name: /Make app available offline/ }).click();
-  await expect(page.getByText('✓ Ready for offline use')).toBeVisible();
-  await expect(page.getByText('Ready ✓')).toBeVisible();
 });
 
 test('the live counter page still opens', async ({ site }) => {

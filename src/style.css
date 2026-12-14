@@ -11,9 +11,14 @@
 .menu-btn:focus-visible{outline:3px solid #f4c865;outline-offset:2px}
 .mi{width:36px;height:36px;flex:none}.mi svg{width:100%;height:100%;display:block}
 .ml{flex:1}.chev{font-size:30px;line-height:1;color:#173f20;font-weight:500;margin-top:-3px}
-.off-card{background:#fff;border:1px solid #d8e7d6;border-radius:14px;padding:6px 16px;margin:18px 0}
-.off-row{display:flex;justify-content:space-between;gap:12px;padding:13px 0;border-bottom:1px solid #edf3ec;font-size:14px}.off-row:last-child{border:0}
-.off-row b.good{color:#2a8b50}.off-row b.bad{color:#b2552a}
+.ml .problem.problem{color:#9c3431}
+.status.ready{letter-spacing:0;padding:7px 12px;white-space:nowrap}
+@media(max-width:350px){.status.ready{font-size:11.5px;padding:7px 9px}}
+.status.off{background:#8a4b12;box-shadow:inset 0 -2px 0 #63340a}
+.off-note{margin:0;padding:9px 16px;background:#fdeebf;color:#5a3f00;font-size:13px;font-weight:650;line-height:1.4}
+a.menu-btn{text-decoration:none}.menu-btn:disabled{cursor:default}
+.ml progress{display:block;width:100%;height:12px;margin-top:6px;accent-color:#267246}
+.ml small{display:block;margin-top:2px;font-size:13px;font-weight:600;color:#3f6147}
 /* ---------- Field journal templates ---------- */
 .sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 #formScreen{padding:12px 10px 24px}

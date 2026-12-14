@@ -1,3 +1,4 @@
+import { useOfflineCopy } from './components/useOfflineCopy.js';
 import { useOnline } from './components/useOnline.js';
 import { useScreens } from './components/useScreens.js';
 import Home from './screens/Home.jsx';
@@ -5,12 +6,12 @@ import ChooseTemplate from './screens/ChooseTemplate.jsx';
 import ObservationForm from './screens/ObservationForm.jsx';
 import Saved from './screens/Saved.jsx';
 import Notebook from './screens/Notebook.jsx';
-import Offline from './screens/Offline.jsx';
 
 export default function App() {
   const online = useOnline();
   const { view, show, replace, back, home } = useScreens();
   const { screen } = view;
+  const copy = useOfflineCopy(screen);
 
   return (
     <div className={'shell' + (screen === 'home' ? ' on-home' : '')}>
@@ -24,15 +25,23 @@ export default function App() {
           </span>
           <span>EcoSnap</span>
         </div>
-        <span className="status" aria-live="polite">{online ? 'ONLINE' : 'OFFLINE'}</span>
+        <span className={'status' + (!online ? ' off' : copy.state === 'ready' ? ' ready' : '')} aria-live="polite">
+          {!online ? 'OFFLINE' : copy.state === 'ready' ? '✓ Ready for offline' : 'ONLINE'}
+        </span>
       </header>
+      <div role="status">
+        {!online && copy.state !== 'checking' && (
+          <p className="off-note">{copy.state === 'ready'
+            ? 'No internet. EcoSnap still works, and everything saves on this device.'
+            : 'No internet, and EcoSnap is not saved on this device. Keep this page open.'}</p>
+        )}
+      </div>
       <main>
-        {screen === 'home' && <Home show={show} />}
+        {screen === 'home' && <Home online={online} copy={copy} show={show} />}
         {screen === 'choose' && <ChooseTemplate home={home} show={show} />}
         {screen === 'form' && <ObservationForm type={view.type} recordId={view.recordId} online={online} back={back} replace={replace} />}
         {screen === 'saved' && <Saved edited={view.edited} home={home} show={show} />}
         {screen === 'notebook' && <Notebook online={online} home={home} show={show} />}
-        {screen === 'offline' && <Offline online={online} home={home} />}
       </main>
       <footer>EcoSnap • FLL BioGlow student prototype</footer>
     </div>
