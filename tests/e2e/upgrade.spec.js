@@ -1,10 +1,9 @@
-import { readFileSync } from 'node:fs';
-import { expect, makePhoto, offlineReady, openTemplate, test, unpackV1 } from './helpers.js';
+import { expect, launch, makePhoto, offlineReady, openTemplate, readDownload, test, unpackV1 } from './helpers.js';
 
 const exportFile = async page => {
   const download = page.waitForEvent('download');
-  await page.getByRole('button', { name: /Export observations/ }).click();
-  return JSON.parse(readFileSync(await (await download).path(), 'utf8'));
+  await page.getByRole('button', { name: /Export observations|⬇ Back up/ }).click();
+  return readDownload(await (await download).path());
 };
 
 test('a phone with V1 keeps every record after updating, and after going back', async ({ phone, site }) => {
@@ -14,7 +13,7 @@ test('a phone with V1 keeps every record after updating, and after going back', 
 
   await test.step('use V1', async () => {
     site.folder = v1.folder;
-    await page.goto(site.url);
+    await launch(page, site);
     await offlineReady(page);
     const photo = [...await makePhoto(page, 900, 700)];
     await page.evaluate(async bytes => {
@@ -40,7 +39,7 @@ test('a phone with V1 keeps every record after updating, and after going back', 
 
   await test.step('update to the new version', async () => {
     site.folder = 'dist';
-    await page.goto(site.url);
+    await launch(page, site);
     await expect(page.locator('#root')).toBeAttached();
     // V1's saved files are replaced by the new version's.
     await expect.poll(() => page.evaluate(async () => (await caches.keys()).join())).toMatch(/^ecosnap-[0-9a-f]{12}$/);
@@ -52,7 +51,7 @@ test('a phone with V1 keeps every record after updating, and after going back', 
 
   await test.step('use the new version with no signal', async () => {
     await site.goDark();
-    await page.goto(site.url);
+    await launch(page, site);
     await openTemplate(page, 'Animal');
     await page.locator('#name').fill('Saved by new version');
     await page.getByRole('button', { name: 'Save observation' }).click();
@@ -64,7 +63,7 @@ test('a phone with V1 keeps every record after updating, and after going back', 
   await test.step('go back to V1', async () => {
     const all = await exportFile(page);
     site.folder = v1.folder;
-    await page.goto(site.url);
+    await launch(page, site);
     await expect(page.locator('#root')).toHaveCount(0);
     await page.getByRole('button', { name: 'Saved Records' }).click();
     await expect(page.locator('.record')).toHaveCount(6);

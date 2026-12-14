@@ -1,48 +1,75 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
+import BackupCard from '../components/BackupCard.jsx';
 import RecordCard from '../components/RecordCard.jsx';
 import { clearRecords, deleteRecord, listRecords } from '../lib/db.js';
-import { downloadFile, recordsToJson } from '../lib/exportJson.js';
+import { deleteDraft, draftKey, listDrafts, notBackedUp } from '../lib/extras.js';
 
-export default function Notebook({ online, show }) {
+const editKey = record => draftKey(record.type, record.id);
+
+export default function Notebook({ online, home, show }) {
   const [records, setRecords] = useState(null); // null until loaded
+  const [unsafe, setUnsafe] = useState(new Set()); // IDs not in a backup
+  const [drafts, setDrafts] = useState(new Set());
+  const [clearing, setClearing] = useState(false);
   const [problem, setProblem] = useState('');
+  const startBackup = useRef(null);
 
-  const load = () => listRecords().then(setRecords).catch(e => setProblem('Could not load notebook: ' + e.message));
+  async function load() {
+    try {
+      const list = await listRecords();
+      // If the extras cannot be read, still show the observations.
+      const missing = await notBackedUp(list).catch(() => list);
+      const unfinished = await listDrafts().catch(() => []);
+      setUnsafe(new Set(missing.map(record => record.id)));
+      setDrafts(new Set(unfinished.map(draft => draft.key)));
+      setRecords(list);
+    } catch (e) {
+      setProblem('Could not load notebook: ' + e.message);
+    }
+  }
   useEffect(() => { load(); }, []);
 
-  async function remove(question, action) {
-    if (!confirm(question)) return;
+  async function remove(action, removed) {
     try {
       await action();
-      await load();
+      for (const record of removed) await deleteDraft(editKey(record)).catch(() => {});
     } catch (e) {
       alert('Could not delete: ' + e.message);
     }
-  }
-
-  async function exportAll() {
-    try {
-      downloadFile(await recordsToJson(await listRecords()), 'ecosnap-field-notebook.json', 'application/json');
-    } catch (e) {
-      alert('Export failed: ' + e.message);
-    }
+    setClearing(false);
+    load();
   }
 
   return (
     <section className="screen">
-      <button className="back" onClick={() => show('home')}>← Home</button>
+      <button className="back" onClick={home}>← Home</button>
       <h2>My field notebook</h2>
       <p className="muted">Saved observations on this device</p>
       {problem && <p>{problem}</p>}
+      {records && <BackupCard total={records.length} unsafe={unsafe.size} onChange={load} startBackup={startBackup} />}
       {records?.length === 0 && <p className="muted">No observations yet. Tap New Observation to start.</p>}
       {records?.map(record => (
         <RecordCard key={record.id} record={record} online={online}
-          onDelete={() => remove('Delete this observation?', () => deleteRecord(record.id))} />
+          backedUp={!unsafe.has(record.id)} hasDraft={drafts.has(editKey(record))}
+          onEdit={() => show('form', { type: record.type, recordId: record.id })}
+          onDelete={() => confirm('Delete this observation?') && remove(() => deleteRecord(record.id), [record])} />
       ))}
-      <button className="btn secondary" onClick={exportAll}>⬇ Export observations (JSON)</button>
-      <button className="btn danger" onClick={() => remove('Delete ALL EcoSnap observations stored in this browser?', clearRecords)}>
-        Clear all local observations
-      </button>
+      {records?.length > 0 && !clearing && (
+        <button className="btn danger" onClick={() => setClearing(true)}>Clear all local observations</button>
+      )}
+      {clearing && (
+        <div className="backup warn">
+          <p><b>Delete all {records.length} from this device?</b></p>
+          <p>{unsafe.size ? `${unsafe.size} not in a backup will be lost for good.` : 'You can restore them from your backup file.'}</p>
+          <div className="card-btns">
+            {unsafe.size > 0 && (
+              <button className="card-btn strong" onClick={() => { setClearing(false); window.scrollTo(0, 0); startBackup.current(); }}>Back up first</button>
+            )}
+            <button className="card-btn del-one" onClick={() => remove(clearRecords, records)}>Delete everything</button>
+            <button className="card-btn" onClick={() => setClearing(false)}>Cancel</button>
+          </div>
+        </div>
+      )}
     </section>
   );
 }

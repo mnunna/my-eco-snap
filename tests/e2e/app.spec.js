@@ -1,5 +1,4 @@
-import { readFileSync } from 'node:fs';
-import { expect, makePhoto, offlineReady, openTemplate, test } from './helpers.js';
+import { expect, launch, makePhoto, offlineReady, openTemplate, readDownload, test } from './helpers.js';
 
 let page, dialogs;
 test.beforeEach(async ({ phone, site }) => {
@@ -96,7 +95,7 @@ test('leaving the form turns the microphone off', async ({ browserName }) => {
   await openTemplate(page, 'Animal');
   await page.getByRole('button', { name: 'Record' }).click();
   await expect(page.locator('.rec-out')).toBeVisible();
-  await page.getByRole('button', { name: '← Templates' }).click();
+  await page.getByRole('button', { name: '← Back' }).click();
   await expect.poll(() => page.evaluate(() => window.mic.getTracks()[0].readyState)).toBe('ended');
 });
 
@@ -151,11 +150,14 @@ test('deleting asks first', async () => {
   page.acceptDialogs = false;
   await page.getByRole('button', { name: 'Delete' }).first().click();
   await page.getByRole('button', { name: 'Clear all local observations' }).click();
+  await expect(page.locator('.backup').last()).toContainText('2 not in a backup will be lost');
+  await page.getByRole('button', { name: 'Cancel' }).click();
   await expect(page.locator('.record')).toHaveCount(2);
   page.acceptDialogs = true;
   await page.getByRole('button', { name: 'Delete' }).first().click();
   await expect(page.locator('.record h3')).toHaveText([/One/]);
   await page.getByRole('button', { name: 'Clear all local observations' }).click();
+  await page.getByRole('button', { name: 'Delete everything' }).click();
   await expect(page.getByText('No observations yet')).toBeVisible();
 });
 
@@ -165,20 +167,20 @@ test('works with no signal: open, save, read, export and share', async ({ site }
   await expect(page.getByText('Ready ✓')).toBeVisible();
   await site.goDark();
 
-  await page.goto(site.url);
+  await launch(page, site);
   await openTemplate(page, 'Reptile');
   await page.locator('#name').fill('Offline gecko');
   expect(await page.locator('form img').evaluateAll(imgs => Promise.all(imgs.map(i => i.decode().then(() => 'ok', () => i.src))))).toEqual(Array(10).fill('ok'));
   await save();
   await expect(page.getByText('Observation saved!')).toBeVisible();
-  await page.goto(site.url);
+  await launch(page, site);
   await page.getByRole('button', { name: 'Saved Records' }).click();
   await expect(page.locator('.record')).toContainText('Offline gecko');
   const download = page.waitForEvent('download');
-  await page.getByRole('button', { name: /Export observations/ }).click();
+  await page.getByRole('button', { name: '⬇ Back up' }).click();
   const file = await download;
-  expect(file.suggestedFilename()).toBe('ecosnap-field-notebook.json');
-  expect(JSON.parse(readFileSync(await file.path(), 'utf8'))[0].species).toBe('Offline gecko');
+  expect(file.suggestedFilename()).toMatch(/^ecosnap-backup-\d{4}-\d\d-\d\d\.zip$/);
+  expect(readDownload(await file.path())[0].species).toBe('Offline gecko');
 
   await page.goto(site.url + '/share');
   await expect(page.getByRole('img', { name: /QR code/ })).toBeVisible();

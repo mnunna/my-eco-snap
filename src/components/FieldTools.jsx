@@ -4,7 +4,7 @@ import { gpsText, mapUrl } from '../lib/gps.js';
 import { Photo, VoiceClip } from './Media.jsx';
 
 // The photo, voice and GPS buttons, and what has been captured so far.
-export default function FieldTools({ draft, voice, gpsMessage, online, onPhotos, onRemovePhoto, onRemoveClip, onGps }) {
+export default function FieldTools({ draft, voice, gpsMessage, online, onPhotos, onRemovePhoto, onRemoveClip, onGps, onRemoveGps }) {
   const camera = useRef(null);
   const gallery = useRef(null);
   const takeFiles = e => {
@@ -34,7 +34,8 @@ export default function FieldTools({ draft, voice, gpsMessage, online, onPhotos,
       {!gpsMessage && draft.gps && (
         <div className="gps-out">
           <b>📍 {gpsText(draft.gps)}</b>{' '}
-          {online && <a href={mapUrl(draft.gps)} target="_blank" rel="noopener">Open map</a>}
+          {online && <a href={mapUrl(draft.gps)} target="_blank" rel="noopener">Open map</a>}{' '}
+          <button type="button" className="rm-a" onClick={onRemoveGps}>Remove</button>
         </div>
       )}
       {voice.recording && (

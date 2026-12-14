@@ -1,3 +1,7 @@
+import { useEffect, useState } from 'react';
+import { listDrafts } from '../lib/extras.js';
+import { templates } from '../lib/templates.js';
+
 function MenuButton({ label, onClick, children }) {
   return (
     <button className="menu-btn" onClick={onClick}>
@@ -9,6 +13,9 @@ function MenuButton({ label, onClick, children }) {
 }
 
 export default function Home({ show }) {
+  const [drafts, setDrafts] = useState([]);
+  useEffect(() => { listDrafts().then(setDrafts).catch(() => {}); }, []);
+
   return (
     <section id="home" className="screen home">
       <div className="home-hero">
@@ -16,6 +23,17 @@ export default function Home({ show }) {
         <p className="tagline">Ready for field discovery?</p>
       </div>
       <nav className="menu" aria-label="Main menu">
+        {drafts.map(draft => (
+          <button key={draft.key} className="menu-btn draft-btn"
+            onClick={() => show('form', { type: draft.type, recordId: draft.recordId })}>
+            <span className="draft-icon" aria-hidden="true">{templates[draft.type]?.icon}</span>
+            <span className="ml">
+              <small>{draft.recordId ? 'Continue editing' : 'Continue draft'}</small>
+              {draft.name.trim() || `${templates[draft.type]?.name} observation`}
+            </span>
+            <span className="chev" aria-hidden="true">›</span>
+          </button>
+        ))}
         <MenuButton label="New Observation" onClick={() => show('choose')}>
           <path d="M9 4h6l1.6 2H20a1 1 0 0 1 1 1v12a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h3.4z" fill="#2e6b30" />
           <circle cx="12" cy="13" r="4.2" fill="#fff" />

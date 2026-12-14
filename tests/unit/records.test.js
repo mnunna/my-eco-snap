@@ -1,5 +1,4 @@
 import { afterEach, expect, test, vi } from 'vitest';
-import { recordsToJson } from '../../src/lib/exportJson.js';
 import { findPosition, gpsLocationText, gpsText } from '../../src/lib/gps.js';
 import { fitWithin } from '../../src/lib/photos.js';
 import { buildRecord, emptyDraft, formatLength } from '../../src/lib/records.js';
@@ -40,14 +39,6 @@ test('shows positions and clip lengths', () => {
 test('explains when GPS is missing', async () => {
   vi.stubGlobal('navigator', {});
   await expect(findPosition()).rejects.toThrow('GPS is not available');
-});
-
-test('export includes media and leaves the stored records alone', async () => {
-  const blob = new Blob(['hi']);
-  const records = [{ id: '1', photos: [{ blob, type: 'image/jpeg' }], audio: [{ blob, duration: 2 }] }];
-  const data = JSON.parse(await recordsToJson(records, async b => 'data:' + await b.text()));
-  expect(data).toEqual([{ id: '1', photos: [{ blob: 'data:hi', type: 'image/jpeg' }], audio: [{ blob: 'data:hi', duration: 2 }] }]);
-  expect(records[0].photos[0].blob).toBe(blob);
 });
 
 test('a failed visit report is ignored, and the V1 device ID is kept', async () => {

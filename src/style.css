@@ -111,3 +111,25 @@
 .rm-a,.del-one{border:0;background:#fff0ee;color:#9c3431;border-radius:8px;padding:6px 10px;font:inherit;font-size:12px;font-weight:700;cursor:pointer}
 .del-one{margin-top:10px}
 @media(max-width:380px){.j-label{font-size:12.5px}.j-label img{width:30px;height:30px}.j-row{grid-template-columns:minmax(104px,40%) 1fr}}
+
+/* Drafts, editing and backup */
+.back{min-height:44px}
+.notice{margin:6px;background:#eaf3e7;border-radius:11px;padding:10px 13px;font-size:13px;color:#2f4f35}
+.problem{color:#9c3431;font-weight:700}
+.draft-btn{background:#fff8e1f2;border-color:#e6c15a}
+.draft-btn small{display:block;font-size:13px;font-weight:700;color:#7a5600}
+.draft-btn .ml{min-width:0;overflow-wrap:anywhere}
+.draft-icon{width:36px;flex:none;font-size:28px;line-height:36px;text-align:center}
+.edited{display:block;margin-top:3px}
+.tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.tags:empty{display:none}
+.tag{background:#eef3ed;color:#3f5c46;border-radius:99px;padding:3px 10px;font-size:12px;font-weight:700}
+.tag.warn{background:#fdeebf;color:#6b4b00}
+.card-btns{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.card-btn{min-height:44px;border:0;border-radius:10px;padding:10px 16px;background:#e2eee1;color:#225c39;font:inherit;font-size:14px;font-weight:750;cursor:pointer}
+.card-btn.strong{background:#267246;color:#fff}
+.card-btn.del-one{margin:0;background:#fff0ee;color:#9c3431}
+.backup{background:#edf5e9;border:1px solid #cfe2cc;border-radius:14px;padding:14px 16px;margin:14px 0;font-size:14px;line-height:1.5}
+.backup.warn{background:#fff8e1;border-color:#e6c15a}
+.backup p{margin:0 0 6px}
+.backup ul{margin:0;padding-left:20px}
