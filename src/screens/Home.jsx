@@ -12,7 +12,29 @@ function MenuButton({ label, onClick, children }) {
   );
 }
 
-export default function Home({ show }) {
+// Shown only until EcoSnap is saved on this device. After that, the header says it is ready.
+function SaveOffline({ online, copy }) {
+  const saving = copy.state === 'saving';
+  return (
+    <button className="menu-btn" disabled={saving || !online} onClick={copy.save}>
+      <span className="mi" aria-hidden="true"><svg viewBox="0 0 24 24">
+        <path d="M7 18h11a4 4 0 0 0 .6-7.95A6 6 0 0 0 7.2 8.1 5 5 0 0 0 7 18z" fill="none" stroke="#2e6b30" strokeWidth="2" strokeLinejoin="round" />
+        <path d="M12.5 10.5v5m-2.3-2.2l2.3 2.3 2.3-2.3" fill="none" stroke="#2e6b30" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+      </svg></span>
+      <span className="ml">
+        {saving ? `Saving for offline… ${copy.percent}%` : 'Save for offline'}
+        {saving && <progress max="100" value={copy.percent} aria-label="Saving for offline" />}
+        {!saving && <small className={copy.problem && online ? 'problem' : ''}>{
+          !online ? 'Connect to the internet once to save it'
+            : copy.problem ? `Could not finish: ${copy.problem}. Tap to try again.`
+              : 'One tap, then no internet needed'
+        }</small>}
+      </span>
+    </button>
+  );
+}
+
+export default function Home({ online, copy, show }) {
   const [drafts, setDrafts] = useState([]);
   useEffect(() => { listDrafts().then(setDrafts).catch(() => {}); }, []);
 
@@ -43,10 +65,15 @@ export default function Home({ show }) {
           <path d="M2 6a1 1 0 0 1 1-1h6l2 2h10a1 1 0 0 1 1 1v11a1 1 0 0 1-1 1H3a1 1 0 0 1-1-1z" fill="#2e6b30" />
           <path d="M2 10h20v9a1 1 0 0 1-1 1H3a1 1 0 0 1-1-1z" fill="#3f8a3c" />
         </MenuButton>
-        <MenuButton label="Offline Mode" onClick={() => show('offline')}>
-          <path d="M7 18h11a4 4 0 0 0 .6-7.95A6 6 0 0 0 7.2 8.1 5 5 0 0 0 7 18z" fill="none" stroke="#2e6b30" strokeWidth="2" strokeLinejoin="round" />
-          <path d="M4 4l16 16" stroke="#d32f2f" strokeWidth="2.4" strokeLinecap="round" />
-        </MenuButton>
+        <a className="menu-btn" href="/share.html">
+          <span className="mi" aria-hidden="true"><svg viewBox="0 0 24 24">
+            <path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h2.5v2.5H14zM17.5 17.5H20V20h-2.5z" fill="none" stroke="#2e6b30" strokeWidth="2" strokeLinejoin="round" />
+          </svg></span>
+          <span className="ml">Share EcoSnap</span>
+          <span className="chev" aria-hidden="true">›</span>
+        </a>
+        {/* Last, so the other buttons do not move when it goes away. */}
+        {(copy.state === 'no' || copy.state === 'saving') && <SaveOffline online={online} copy={copy} />}
       </nav>
     </section>
   );

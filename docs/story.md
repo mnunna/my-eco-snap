@@ -34,6 +34,7 @@ We built a field notebook, shared it, found out where it fell short, and turned 
 | A backup file cannot be loaded back in | Restore |
 | You must type a name before saving | Quick Capture |
 | A record with only a name is accepted silently | Completeness check |
+| "Offline Mode" looked like a switch but only showed a status, and weak signal could stop the app from opening | One-tap "Save for offline" with a clear Ready message |
 | Some buttons are only 18 to 32 px tall | Field Mode |
 | Records are just a list | Dashboard |
 
@@ -56,7 +57,7 @@ V1 is kept as the `v1.0` tag so we can still run it. Run the same task on V1 and
 ## Demo script (about 2 minutes)
 
 1. A judge picks an animal from the miniature rainforest.
-2. Turn on airplane mode and show the OFFLINE label.
+2. Show "Ready for offline" on the home screen, then turn on airplane mode and show the OFFLINE label.
 3. Switch on Field Mode. Quick Capture: photo, then a short voice note. Saved.
 4. Open the record. The completeness check shows what is missing. Fill in one or two details and watch the score rise.
 5. Open the dashboard. The new observation is counted.
