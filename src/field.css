@@ -70,6 +70,12 @@
 .field .tools h3 small{background:#274534;color:#fff;font-size:14px}
 .field .rec-dot{background:var(--bad)}
 
+/* Dashboard */
+.field .tile,.field .bars{background:var(--card);border:2px solid var(--line);color:var(--text)}
+.field .tile span{color:var(--soft);font-size:16px}
+.field .bar-row{font-size:18px;color:var(--text)}
+.field .bar{height:14px;background:var(--go)}
+
 /* Photos and voice notes */
 .field .photo-list{grid-template-columns:repeat(auto-fill,minmax(130px,1fr))}
 .field .captured .photo-list{grid-template-columns:1fr}

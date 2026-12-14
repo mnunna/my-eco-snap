@@ -20,7 +20,7 @@ test('a backup holds ordinary photo and sound files, and reads back the same', a
   const original = [record('a', { species: 'Tree fern!', photos: [photo, photo], audio: [sound] }), record('b', { species: 'Tree fern!', photos: [photo] })];
   const bytes = await makeBackup(original);
   expect(Object.keys(unzipSync(bytes)).sort()).toEqual([
-    'observations.json', 'photos/1-tree-fern-1.jpg', 'photos/1-tree-fern-2.jpg', 'photos/2-tree-fern-1.jpg', 'voice-notes/1-tree-fern-1.webm',
+    'observations.csv', 'observations.json', 'photos/1-tree-fern-1.jpg', 'photos/1-tree-fern-2.jpg', 'photos/2-tree-fern-1.jpg', 'voice-notes/1-tree-fern-1.webm',
   ]);
   const { records, damaged } = readBackup(bytes);
   expect(damaged).toBe(0);

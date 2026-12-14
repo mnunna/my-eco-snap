@@ -104,6 +104,18 @@ async function tour(page, site, look) {
   await expect(page.locator('.record')).toHaveCount(5);
   for (const line of await page.locator('summary').all()) await line.click();
   await look('notebook');
+  await button('📊 Dashboard').click();
+  await expect(page.locator('.bars')).toHaveCount(2);
+  await look('dashboard');
+  await button('Show sample data for a demo').click();
+  await look('dashboard with sample data');
+  await button('Remove sample data').click();
+  await button(/Reptile/).click();
+  await expect(page.locator('.record')).toHaveCount(1);
+  await look('one category');
+  await button('← Back').click();
+  await button('← Back').click();
+  await expect(page.locator('.record')).toHaveCount(5);
   const download = page.waitForEvent('download');
   await button('⬇ Back up').click();
   await download;

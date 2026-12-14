@@ -5,11 +5,12 @@ import { useRecordsChanged } from '../components/useRecordsChanged.js';
 import { clearRecords, deleteRecord, listRecords } from '../lib/db.js';
 import { deleteDraft, draftKey, listDrafts, notBackedUp } from '../lib/extras.js';
 import { needsDetails } from '../lib/records.js';
+import { categories, categoryOf } from '../lib/summary.js';
 
 const editKey = record => draftKey(record.type, record.id);
 
-// With `waiting`, shows only the observations that need details.
-export default function Notebook({ waiting, online, home, show, replace }) {
+// With `waiting`, shows only the observations that need details. With `category`, only that category.
+export default function Notebook({ waiting, category, online, home, back, show, replace }) {
   const [records, setRecords] = useState(null); // null until loaded
   const [unsafe, setUnsafe] = useState(new Set()); // IDs not in a backup
   const [drafts, setDrafts] = useState(new Map()); // draft key to template
@@ -48,24 +49,28 @@ export default function Notebook({ waiting, online, home, show, replace }) {
     const type = record.type || drafts.get(editKey(record));
     show(type ? 'form' : 'choose', { type, recordId: record.id, focus });
   }
-  const shown = waiting ? records?.filter(needsDetails) : records;
+  const filtered = Boolean(waiting || category);
+  const shown = records?.filter(record => (!waiting || needsDetails(record)) && (!category || categoryOf(record) === category));
 
   return (
     <section className="screen">
-      <button className="back" onClick={home}>← Home</button>
-      <h2>{waiting ? 'Needs details' : 'My field notebook'}</h2>
+      {category
+        ? <button className="back" onClick={back}>← Back</button>
+        : <button className="back" onClick={home}>← Home</button>}
+      <h2>{waiting ? 'Needs details' : category ? `${categories[category].icon} ${categories[category].name}` : 'My field notebook'}</h2>
       <p className="muted">{waiting ? 'Choose a template and fill in what you remember' : 'Saved observations on this device'}</p>
-      {waiting && <button className="card-btn" onClick={() => replace('notebook')}>Show all observations</button>}
+      {filtered && <button className="card-btn" onClick={() => replace('notebook')}>Show all observations</button>}
+      {!filtered && records?.length > 0 && <button className="card-btn" onClick={() => show('dashboard')}>📊 Dashboard</button>}
       {problem && <p>{problem}</p>}
-      {records && !waiting && <BackupCard total={records.length} unsafe={unsafe.size} onChange={load} startBackup={startBackup} />}
-      {shown?.length === 0 && <p className="muted">{waiting ? '✓ Nothing is waiting for details.' : 'No observations yet. Go to the home screen to start.'}</p>}
+      {records && !filtered && <BackupCard total={records.length} unsafe={unsafe.size} onChange={load} startBackup={startBackup} />}
+      {shown?.length === 0 && <p className="muted">{waiting ? '✓ Nothing is waiting for details.' : category ? 'No observations in this category.' : 'No observations yet. Go to the home screen to start.'}</p>}
       {shown?.map(record => (
         <RecordCard key={record.id} record={record} online={online}
           backedUp={!unsafe.has(record.id)} hasDraft={drafts.has(editKey(record))}
           onEdit={focus => edit(record, focus)}
           onDelete={() => confirm('Delete this observation?') && remove(() => deleteRecord(record.id), [record])} />
       ))}
-      {records?.length > 0 && !waiting && !clearing && (
+      {records?.length > 0 && !filtered && !clearing && (
         <button className="btn danger" onClick={() => setClearing(true)}>Clear all local observations</button>
       )}
       {clearing && (

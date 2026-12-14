@@ -1,22 +1,39 @@
-> Status: planned (this week). Not specced yet. To start, remove this line and run `/opsx:propose research-export`.
-
 ## Why
 
-A researcher told us they write on paper and then type it all in at the lab. V1 exports only JSON, which most people cannot open in a spreadsheet, so the re-typing step remains.
+A researcher told us they write on paper and then type it all in at the lab (feedback log). Back up already saves every photo and voice note as an ordinary file, but the observations are in a JSON file that most people cannot open. The re-typing step remains.
 
 ## What Changes
 
-- **Export for research** creates a ZIP with a spreadsheet (CSV), plus photos and voice notes as ordinary files.
-- Columns use Darwin Core names, the standard used by GBIF: date, latitude, longitude, GPS accuracy, name, behavior, habitat, notes, file names.
-- EcoSnap-only fields, such as leaf shape, get clear extra columns.
-- Uses the phone's share sheet where available, or downloads the file.
-- The backup ZIP stays, for restoring. Consider adding the spreadsheet to it instead of making a second kind of file.
+- The backup file also contains a **spreadsheet** (CSV) that opens in Excel, Numbers and Google Sheets. There is still one button and one file.
+- Columns use Darwin Core names, the standard used by GBIF: date, latitude, longitude, GPS accuracy, name, behavior, habitat and notes. Each row names its photos and voice notes in the same ZIP.
+- EcoSnap-only fields, such as leaf shape, get their own columns.
+- Carbon Cycle observations are not species sightings, so they get a separate spreadsheet.
+
+| In the file | Before | Now |
+|---|---|---|
+| Photos and voice notes | Yes | Yes |
+| Data for restoring (JSON) | Yes | Yes |
+| Spreadsheets for the lab (CSV) | No | Yes |
+
+## Capabilities
+
+### New Capabilities
+
+- `research-export`: the spreadsheets and what their columns mean.
+
+### Modified Capabilities
+
+None. Restoring and the backup status work as before.
 
 ## Reuse
 
-CSV and Darwin Core logic from both earlier prototypes, and the `fflate` ZIP library. Confirm permission and add credit first.
+Only the idea and the Darwin Core standard. The code is new, so no permission from the earlier prototypes is needed.
 
-## Notes
+## Impact
 
-- The typed name goes in `verbatimIdentification` unless it was picked from a species list, because it may not be a scientific name.
-- Carbon Cycle records are not species sightings and need a separate file.
+One new file that builds the spreadsheets, and the backup. The backup format does not change: older versions of the app can still restore the file.
+
+## Not included
+
+- A separate export button or file, and opening the phone's share sheet. Android Chrome does not share ZIP files.
+- A ready-to-publish GBIF dataset. That needs checked scientific names.

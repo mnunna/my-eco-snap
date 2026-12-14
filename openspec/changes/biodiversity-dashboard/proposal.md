@@ -1,24 +1,32 @@
-> Status: planned (this week). Not specced yet. To start, remove this line and run `/opsx:propose biodiversity-dashboard`.
-
 ## Why
 
-V1 shows records as one long list. A researcher has to read every one to know what was found.
+Records are just a long list. We found this by testing V1 ourselves: a researcher has to read every record to know what was found.
 
 ## What Changes
 
-- A dashboard with total observations, different names recorded, records needing details, and records not backed up.
-- A bar chart of observations by category, and observations per day.
-- Tapping a category opens the notebook filtered to it.
-- Labeled sample data can be loaded for demos and removed in one tap. It is never mixed into exports.
+- A **Dashboard**, opened from the home screen or the notebook, with four numbers: observations, different names, records that need details, and records not backed up.
+- A bar chart of observations by category, and one of observations per day.
+- Tapping a category opens the notebook showing only those. Tapping a number that needs action opens the right list.
+- **Sample data** can be shown for demos and removed in one tap. It is clearly labeled, and is never stored, backed up or exported.
 
-## Notes
+## Capabilities
 
-- Names are typed by hand, so "different names" is more honest than "species". Upper and lower case are treated as the same.
+### New Capabilities
+
+- `biodiversity-dashboard`: totals, charts and sample data.
+
+### Modified Capabilities
+
+- `field-notebook`: can show one category.
 
 ## Reuse
 
-Labeled, removable sample data from Eco Note.
+The idea of labeled, removable sample data from Eco Note. No code is copied.
 
 ## Impact
 
-New screen, calculated from records already on the device. No chart library needed.
+One new screen, and a filter in the notebook. Everything is calculated from records already on the device. No chart library, no new stored data.
+
+## Not included
+
+Biodiversity indexes, such as Shannon. Names are typed by hand and effort differs between visits, so the result would look more exact than it is.

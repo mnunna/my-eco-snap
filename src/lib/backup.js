@@ -1,10 +1,12 @@
 import { strFromU8, strToU8, unzipSync, zipSync } from 'fflate';
 import { versionOf } from './extras.js';
+import { makeSpreadsheets } from './spreadsheet.js';
 
 // A backup is a ZIP file:
 //   observations.json    every observation, pointing to its photos and voice notes by file name
 //   photos/              ordinary picture files, so they can be opened without EcoSnap
 //   voice-notes/         ordinary sound files
+//   observations.csv, carbon-cycle.csv   spreadsheets for the lab. Restoring does not read them.
 // Raise FORMAT if the layout changes, so older versions of the app can say they cannot read it.
 const FORMAT = 1;
 const DATA_FILE = 'observations.json';
@@ -37,6 +39,7 @@ export async function makeBackup(records, now = new Date()) {
   }
   const data = { app: 'EcoSnap', format: FORMAT, savedAt: now.toISOString(), observations };
   files[DATA_FILE] = strToU8(JSON.stringify(data, null, 2));
+  for (const [name, text] of Object.entries(makeSpreadsheets(observations))) files[name] = strToU8(text);
   return zipSync(files);
 }
 
