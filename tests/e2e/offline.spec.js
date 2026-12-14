@@ -1,4 +1,8 @@
-import { expect, launch, offlineReady, openTemplate, test } from './helpers.js';
+import { cpSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { writeOfflineFiles } from '../../scripts/offline-files.js';
+import { expect, launch, offlineReady, openTemplate, test, unpackV1 } from './helpers.js';
 
 let page;
 test.beforeEach(async ({ phone, site }) => {
@@ -37,6 +41,7 @@ test('one tap on home downloads everything, and the app then opens with no inter
   await saveButton().click();
   await expect(ready()).toBeVisible();
   const missing = await page.evaluate(async () => {
+    await import('/files.js');
     const saved = await caches.open(self.ECO_CACHE);
     const found = await Promise.all(self.ECO_FILES.map(f => saved.match(f)));
     return self.ECO_FILES.filter((f, i) => !found[i]);
@@ -130,3 +135,46 @@ test('a phone left on the old Offline Mode screen opens home instead', async () 
   await page.reload();
   await expect(homeButton('New Observation')).toBeVisible();
 });
+
+// A published version with one file that the next version no longer has.
+function olderVersion() {
+  const folder = mkdtempSync(join(tmpdir(), 'ecosnap-older-'));
+  cpSync('dist', folder, { recursive: true });
+  cpSync('public/service-worker.js', join(folder, 'service-worker.js'));
+  writeFileSync(join(folder, 'only-in-older.css'), '/* gone in the next version */');
+  writeOfflineFiles(folder);
+  return { folder, remove: () => rmSync(folder, { recursive: true, force: true }) };
+}
+
+for (const [name, unpack] of [['V1', unpackV1], ['an earlier build', olderVersion]]) {
+  test(`updating from ${name} still says ready after moving between screens`, async ({ site }) => {
+    const older = unpack();
+    try {
+      // Start this phone again with only the older version on it.
+      await page.evaluate(async () => {
+        await (await navigator.serviceWorker.getRegistration()).unregister();
+        for (const key of await caches.keys()) await caches.delete(key);
+      });
+      site.folder = older.folder;
+      await launch(page, site);
+      await offlineReady(page);
+      const cacheNames = () => page.evaluate(async () => (await caches.keys()).join());
+      const before = await cacheNames();
+
+      site.folder = 'dist';
+      await launch(page, site);
+      await expect.poll(cacheNames).not.toContain(before); // the update has finished
+      await homeButton('Dashboard').click();
+      await homeButton('Load sample data').click();
+      await expect(page.getByText('Sample data is loaded')).toBeVisible();
+      await page.goBack();
+      await expect(homeButton('New Observation')).toBeVisible();
+      await page.waitForTimeout(1000); // the old answer stays on screen until the new check ends
+      await expect(ready()).toBeVisible();
+      await expect(saveButton()).toHaveCount(0);
+      await saveRecordWithNoServer(site, 'After update');
+    } finally {
+      older.remove();
+    }
+  });
+}

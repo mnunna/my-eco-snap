@@ -1,17 +1,15 @@
 const WAIT = 30000; // give up on a file, or on the service worker, after this long
-let retries = 0;
 
 // files.js is written by the build and lists everything the app needs offline.
+// It is read again every time: an update can replace the saved files, and the list
+// with them, while this page is open. (An import would keep the first answer.)
 async function appFiles() {
-  // Some browsers remember a failed import, so a retry needs a new address.
-  const address = retries ? 'files.js?retry=' + retries : 'files.js';
-  try {
-    await import(/* @vite-ignore */ new URL(address, document.baseURI).href);
-  } catch {
-    retries++;
-    throw new Error('the internet connection stopped');
-  }
-  return { cache: self.ECO_CACHE, files: self.ECO_FILES };
+  const res = await fetch('/files.js', { cache: 'no-cache', signal: AbortSignal.timeout(WAIT) });
+  if (!res.ok) throw new Error('a file could not be downloaded');
+  const text = await res.text();
+  const cache = text.match(/ECO_CACHE='([^']+)'/)[1];
+  const files = JSON.parse(text.match(/ECO_FILES=(\[[^\]]*\])/)[1].replaceAll("'", '"')); // V1 used single quotes
+  return { cache, files };
 }
 
 const canWorkOffline = () => import.meta.env.PROD && 'serviceWorker' in navigator && 'caches' in window;
