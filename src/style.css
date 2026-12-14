@@ -138,3 +138,12 @@ a.menu-btn{text-decoration:none}.menu-btn:disabled{cursor:default}
 .backup.warn{background:#fff8e1;border-color:#e6c15a}
 .backup p{margin:0 0 6px}
 .backup ul{margin:0;padding-left:20px}
+
+/* Quick Capture */
+.quick-btn{background:#267246;border-color:#1f5a2a;color:#fff;padding:20px 16px;font-size:clamp(20px,5.6vw,24px);font-weight:800}
+.quick-btn:hover{background:#1f6039}
+.quick-btn .ml small{color:#e0f1e3}
+.captured .thumb{max-width:260px}
+.captured .photo-list{grid-template-columns:1fr}
+.captured .tool{width:100%;min-height:64px;margin-top:14px}
+.captured .gps-out{background:#edf5e9}

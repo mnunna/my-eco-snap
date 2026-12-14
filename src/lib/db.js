@@ -10,6 +10,16 @@ const STORE = 'observations';
 
 export const saveRecord = record => run(STORE, 'readwrite', store => store(STORE).put(record));
 export const getRecord = id => run(STORE, 'readonly', store => store(STORE).get(id));
+// Reads, changes and writes one record in a single step, so two changes cannot overwrite each other.
+// `change` gets undefined if the record is gone. If it returns nothing, nothing is written.
+export const changeRecord = (id, change) => run(STORE, 'readwrite', store => {
+  const reading = store(STORE).get(id);
+  reading.onsuccess = () => {
+    const next = change(reading.result);
+    if (next) store(STORE).put(next);
+  };
+  return reading;
+});
 export const deleteRecord = id => run(STORE, 'readwrite', store => store(STORE).delete(id));
 export const clearRecords = () => run(STORE, 'readwrite', store => store(STORE).clear());
 

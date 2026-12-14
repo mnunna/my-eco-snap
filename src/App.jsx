@@ -4,6 +4,7 @@ import { useScreens } from './components/useScreens.js';
 import Home from './screens/Home.jsx';
 import ChooseTemplate from './screens/ChooseTemplate.jsx';
 import ObservationForm from './screens/ObservationForm.jsx';
+import Captured from './screens/Captured.jsx';
 import Saved from './screens/Saved.jsx';
 import Notebook from './screens/Notebook.jsx';
 
@@ -38,10 +39,11 @@ export default function App() {
       </div>
       <main>
         {screen === 'home' && <Home online={online} copy={copy} show={show} />}
-        {screen === 'choose' && <ChooseTemplate home={home} show={show} />}
+        {screen === 'choose' && <ChooseTemplate recordId={view.recordId} home={home} back={back} show={show} />}
         {screen === 'form' && <ObservationForm type={view.type} recordId={view.recordId} online={online} back={back} replace={replace} />}
+        {screen === 'captured' && <Captured key={view.recordId} recordId={view.recordId} home={home} show={show} replace={replace} />}
         {screen === 'saved' && <Saved edited={view.edited} home={home} show={show} />}
-        {screen === 'notebook' && <Notebook online={online} home={home} show={show} />}
+        {screen === 'notebook' && <Notebook key={String(view.waiting)} waiting={view.waiting} online={online} home={home} show={show} replace={replace} />}
       </main>
       <footer>EcoSnap • FLL BioGlow student prototype</footer>
     </div>

@@ -1,5 +1,9 @@
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
+import QuickCaptureButton from '../components/QuickCaptureButton.jsx';
+import { useRecordsChanged } from '../components/useRecordsChanged.js';
+import { listRecords } from '../lib/db.js';
 import { listDrafts } from '../lib/extras.js';
+import { needsDetails } from '../lib/records.js';
 import { templates } from '../lib/templates.js';
 
 function MenuButton({ label, onClick, children }) {
@@ -36,7 +40,11 @@ function SaveOffline({ online, copy }) {
 
 export default function Home({ online, copy, show }) {
   const [drafts, setDrafts] = useState([]);
-  useEffect(() => { listDrafts().then(setDrafts).catch(() => {}); }, []);
+  const [waiting, setWaiting] = useState(0); // quick captures that need details
+  useRecordsChanged(() => {
+    listDrafts().then(setDrafts).catch(() => {});
+    listRecords().then(list => setWaiting(list.filter(needsDetails).length)).catch(() => {});
+  });
 
   return (
     <section id="home" className="screen home">
@@ -45,6 +53,21 @@ export default function Home({ online, copy, show }) {
         <p className="tagline">Ready for field discovery?</p>
       </div>
       <nav className="menu" aria-label="Main menu">
+        <QuickCaptureButton className="menu-btn quick-btn" onSaved={recordId => show('captured', { recordId })}>
+          {saving => <>
+            <span className="mi" aria-hidden="true"><svg viewBox="0 0 24 24">
+              <path d="M13.5 2L4.5 13.5h6L9 22l10-12.5h-6.5z" fill="#fff" />
+            </svg></span>
+            <span className="ml">{saving ? 'Saving photo…' : 'Quick Capture'}<small>Photo first, details later</small></span>
+          </>}
+        </QuickCaptureButton>
+        {waiting > 0 && (
+          <button className="menu-btn draft-btn" onClick={() => show('notebook', { waiting: true })}>
+            <span className="draft-icon" aria-hidden="true">📝</span>
+            <span className="ml">{waiting === 1 ? '1 observation needs details' : `${waiting} observations need details`}</span>
+            <span className="chev" aria-hidden="true">›</span>
+          </button>
+        )}
         {drafts.map(draft => (
           <button key={draft.key} className="menu-btn draft-btn"
             onClick={() => show('form', { type: draft.type, recordId: draft.recordId })}>
