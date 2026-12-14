@@ -5,9 +5,23 @@
   "dependencies": {
     "@netlify/database": "^2.0.4",
     "@netlify/functions": "^7.0.0",
-    "drizzle-orm": "^1.0.0-beta.22"
+    "drizzle-orm": "^1.0.0-beta.22",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
   },
   "devDependencies": {
-    "drizzle-kit": "^1.0.0-beta.22"
+    "@playwright/test": "^1.66.0",
+    "@vitejs/plugin-react": "^6.3.1",
+    "drizzle-kit": "^1.0.0-beta.22",
+    "fake-indexeddb": "^6.2.9",
+    "vite": "^8.4.3",
+    "vitest": "^5.1.2"
+  },
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview --port 4173 --strictPort",
+    "test": "vitest run",
+    "test:e2e": "playwright test"
   }
 }
