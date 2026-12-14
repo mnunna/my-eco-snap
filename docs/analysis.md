@@ -78,7 +78,7 @@ V1 is plain JavaScript with no build step. That was right for a small first vers
 |---|---|---|
 | CSV writer and Darwin Core columns | Discovery `exportCsv.js`, Eco Note `export.ts` | Easy: map EcoSnap's fields to columns |
 | ZIP with media | Both, using `fflate` | Easy: one small library |
-| Offline app setup | Discovery, `vite-plugin-pwa` | Easy to medium: must take over cleanly from V1's service worker |
+| Offline app setup | EcoSnap V1 `service-worker.js` | Easy: keep it, and generate its file list when the app is built |
 | Photo, voice and GPS code | EcoSnap V1 `app.js` | Easy: already works, move it into small modules |
 | Distance and GPS accuracy rules | Discovery `geo.js` | Easy: copy |
 | Map | Discovery `FieldNotesMap.jsx`, `mapData.js` | Medium: simplify, EcoSnap has no survey sessions |

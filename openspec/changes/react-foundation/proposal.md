@@ -1,5 +1,3 @@
-> Status: planned (this week, first). Not specced yet. To start, remove this line and run `/opsx:propose react-foundation`.
-
 ## Why
 
 V2 adds drafts, editing, scores, a dashboard and later a map. The best reusable code for these is in BioGlow Discovery, which is React. Moving EcoSnap first, while it is still about 290 lines of JavaScript, is cheaper than moving it later.
@@ -9,6 +7,22 @@ V2 adds drafts, editing, scores, a dashboard and later a map. The best reusable 
 - EcoSnap is rebuilt with React and Vite, doing **everything V1 does and nothing new**: four illustrated templates, photos, voice, GPS, notebook, JSON export, offline screen, share page, visit counter page.
 - Templates are described as data, so a new one needs no new screen.
 - Netlify builds the app and publishes only the result.
+- One fix: the Share page opens offline. In V1 the code shows the home page instead.
+
+## Capabilities
+
+### New Capabilities
+
+These describe what V1 already does, so later changes have a baseline.
+
+- `observation-capture`: templates, form fields, photos, voice and GPS.
+- `field-notebook`: listing, deleting and exporting records, and keeping V1 records.
+- `offline-app`: offline use, installing, updating and connection status.
+- `sharing-and-visits`: the QR share page and the visit counter.
+
+### Modified Capabilities
+
+None. No specs exist yet.
 
 ## Must not break
 
@@ -27,4 +41,4 @@ If this is not done by Tuesday night, December 15, stop and add the core feature
 
 ## Reuse
 
-Vite and offline setup from BioGlow Discovery; artwork, styles and capture code from V1.
+Artwork, styles, capture code and service worker from V1. Nothing is copied from BioGlow Discovery in this change, so it does not wait on permission to reuse that code.
