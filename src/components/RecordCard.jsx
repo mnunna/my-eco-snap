@@ -5,13 +5,16 @@ import { locationLabel, templates } from '../lib/templates.js';
 import { CardCompleteness } from './Completeness.jsx';
 import { Photo, VoiceClip } from './Media.jsx';
 
+// An observation without a template shows what it started from.
+const captureIcon = record => (record.photos?.length ? '📷' : record.audio?.length ? '🎙️' : '📍');
+
 export default function RecordCard({ record, online, backedUp, hasDraft, onEdit, onDelete }) {
   const template = templates[record.type];
   const waiting = needsDetails(record);
   const title = record.species || 'Quick Capture';
   return (
     <article className="record">
-      <h3>{template?.icon || (record.type ? '🌿' : '📷')} {title}</h3>
+      <h3>{template?.icon || (record.type ? '🌿' : captureIcon(record))} {title}</h3>
       <small>{new Date(record.createdAt).toLocaleString()}{record.type && ` · ${template?.name || record.type}`}</small>
       {record.type && record.updatedAt && <small className="edited">Edited {new Date(record.updatedAt).toLocaleString()}</small>}
       <div className="tags">

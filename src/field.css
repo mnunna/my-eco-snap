@@ -1,0 +1,80 @@
+/* Field Mode: for gloves, wet hands and low light.
+   Every rule starts with .field, so nothing here can change the normal screens.
+   Controls are at least 64 px tall. Text has a contrast of at least 7 to 1.
+   tests/e2e/looks.spec.js measures both. */
+
+.field{--back:#07100a;--card:#12211a;--line:#5f8a6c;--text:#fff;--soft:#cfe5d5;--go:#8df0a8;--warn:#ffd866;--bad:#ffb4a8;background:var(--back);color:var(--text);color-scheme:dark}
+.field .shell{background:var(--back);box-shadow:none}
+.field header{background:var(--back);border-color:var(--line)}
+.field .brand{color:var(--text)}
+.field .status{background:#0f4a24;color:#fff;box-shadow:none;font-size:14px}
+@media(max-width:350px){.field .status{font-size:12px;padding:7px 9px}}
+.field .status.off,.field .off-note{background:#4a2c00;color:#fff;box-shadow:none}
+.field .off-note{font-size:16px}
+.field footer{display:none}
+
+/* Text */
+.field .muted,.field .fine,.field .record small,.field .complete p,.field .ml small{color:var(--soft);font-size:16px}
+.field .record p,.field .backup,.field .notice,.field .gps-out,.field .rec-out{font-size:17px}
+.field .problem,.field .ml .problem.problem{color:var(--bad)}
+.field .notice,.field .backup,.field .complete,.field .tools,.field .record,.field .gps-out,.field .rec-out,.field .clip{background:var(--card);border-color:var(--line);color:var(--text)}
+.field .backup.warn{border-color:var(--warn)}
+.field .complete-line{color:var(--text);font-size:17px}
+.field .tag{background:#274534;color:#fff;font-size:15px}
+.field .tag.warn{background:var(--warn);color:#1c1400}
+.field .check{background:var(--go);color:#05230f}
+
+/* Buttons */
+.field button,.field a:not(.thumb),.field summary{min-height:64px;min-width:64px;font-size:18px}
+.field button:focus-visible,.field a:focus-visible,.field summary:focus-visible{outline:4px solid var(--warn);outline-offset:2px}
+.field .btn,.field .card-btn,.field .choice,.field .menu-btn,.field .tool,.field .gps-mini,.field .linkish,.field .rm-a{background:var(--card);border:2px solid var(--line);color:var(--text);box-shadow:none}
+.field .primary,.field .card-btn.strong,.field .quick-btn{background:var(--go);border-color:var(--go);color:#05230f}
+.field .quick-btn .ml small{color:#05230f}
+.field .danger,.field .card-btn.del-one,.field .rm-a{border-color:var(--bad);color:var(--bad)}
+.field .back,.field .gps-out a,.field .gps-line a{color:var(--go)}
+.field .back{padding:0 12px 0 0;text-align:left}
+.field .missing-btn,.field .draft-btn{background:var(--card);border:2px solid var(--warn);color:var(--warn)}
+.field .draft-btn small{color:var(--warn)}
+.field .linkish{width:100%;border-radius:12px;text-decoration:none}
+.field .recording{background:#8e1212;border-color:#fff;color:#fff}
+.field .recording .ml small{color:#fff}
+.field button:disabled{background:#0c1711;border-style:dashed;color:var(--soft)}
+.field button:disabled small{color:var(--soft)}
+.field .card-btns,.field .missing{gap:12px}
+.field .switch{background:#274534;color:#fff}
+.field .switch.on{background:var(--go);color:#05230f}
+
+/* Home */
+.field .home{min-height:0;padding:12px 14px 24px;background:none}
+.field .menu{margin-top:0;gap:12px}
+.field .menu-btn{min-height:88px;padding:10px 16px;font-size:22px;-webkit-backdrop-filter:none;backdrop-filter:none}
+.field .chev{color:inherit}
+
+/* Form: the fields under each other, without the artwork */
+.field .j-head,.field .j-side,.field .j-art,.field .j-foot,.field .j-label img,.field .j-notes-label img{display:none}
+.field .form-title{position:static;width:auto;height:auto;clip:auto;white-space:normal;margin:0;padding:14px 12px 4px}
+.field .journal{background:none;border:0;box-shadow:none;color:var(--text);margin:0}
+.field .journal .j-body{padding:6px 4px 16px}
+.field .journal .j-main,.field .journal .j-row,.field .journal .j-notes,.field .journal .j-notes-wrap{display:block;background:none;border:0;padding:0;overflow:visible}
+.field .journal .j-fields{gap:16px}
+.field .journal .j-notes{margin-top:16px}
+.field .journal .j-label,.field .journal .j-notes-label{display:block;position:static;background:none;border:0;border-radius:0;padding:0 0 6px;font-size:18px;color:var(--text)}
+.field .journal .j-input input,.field .journal .j-notes textarea{min-height:64px;background:var(--card);border:2px solid var(--line);border-radius:12px;color:var(--text);font-size:18px;line-height:1.5;padding:12px 14px}
+.field .journal .j-notes textarea{min-height:160px}
+.field .journal .j-input:has(.gps-mini) input{padding-right:80px}
+.field .journal .j-input input:focus,.field .journal .j-notes textarea:focus{outline:4px solid var(--warn)}
+.field .journal .j-notes:focus-within{outline:none}
+.field .journal .invalid .j-input input{border-color:var(--bad);outline:4px solid var(--bad)}
+.field ::placeholder{color:var(--soft);opacity:1}
+.field .gps-mini{width:64px;height:64px;right:0;border-radius:0 12px 12px 0;font-size:24px}
+.field .tools h3 small{background:#274534;color:#fff;font-size:14px}
+.field .rec-dot{background:var(--bad)}
+
+/* Photos and voice notes */
+.field .photo-list{grid-template-columns:repeat(auto-fill,minmax(130px,1fr))}
+.field .captured .photo-list{grid-template-columns:1fr}
+.field .captured .thumb{max-width:200px}
+.field .rm{width:64px;height:64px;font-size:28px}
+.field .rm::before{width:46px;height:46px;background:#000}
+.field .clip{flex-wrap:wrap;font-size:16px}
+.field .clip audio{height:54px;flex:1 1 180px}

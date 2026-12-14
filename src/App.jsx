@@ -1,6 +1,9 @@
+import { useState } from 'react';
 import { useOfflineCopy } from './components/useOfflineCopy.js';
 import { useOnline } from './components/useOnline.js';
 import { useScreens } from './components/useScreens.js';
+import { isFieldMode, setFieldMode } from './lib/fieldMode.js';
+import FieldHome from './screens/FieldHome.jsx';
 import Home from './screens/Home.jsx';
 import ChooseTemplate from './screens/ChooseTemplate.jsx';
 import ObservationForm from './screens/ObservationForm.jsx';
@@ -13,6 +16,9 @@ export default function App() {
   const { view, show, replace, back, home } = useScreens();
   const { screen } = view;
   const copy = useOfflineCopy(screen);
+  const [field, setField] = useState(isFieldMode);
+  const switchField = () => { setFieldMode(!field); setField(!field); window.scrollTo(0, 0); };
+  const HomeScreen = field ? FieldHome : Home;
 
   return (
     <div className={'shell' + (screen === 'home' ? ' on-home' : '')}>
@@ -38,7 +44,7 @@ export default function App() {
         )}
       </div>
       <main>
-        {screen === 'home' && <Home online={online} copy={copy} show={show} />}
+        {screen === 'home' && <HomeScreen online={online} copy={copy} show={show} field={field} switchField={switchField} />}
         {screen === 'choose' && <ChooseTemplate recordId={view.recordId} home={home} back={back} show={show} />}
         {screen === 'form' && <ObservationForm type={view.type} recordId={view.recordId} focus={view.focus} online={online} back={back} replace={replace} />}
         {screen === 'captured' && <Captured key={view.recordId} recordId={view.recordId} home={home} show={show} replace={replace} />}
