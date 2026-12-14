@@ -147,3 +147,16 @@ a.menu-btn{text-decoration:none}.menu-btn:disabled{cursor:default}
 .captured .photo-list{grid-template-columns:1fr}
 .captured .tool{width:100%;min-height:64px;margin-top:14px}
 .captured .gps-out{background:#edf5e9}
+
+/* Completeness */
+.complete{margin-top:16px;background:#f3f8ef;border:1px solid #cfe2cc;border-radius:14px;padding:12px 14px;font-size:15px}
+.complete progress{display:block;width:100%;height:12px;margin:6px 0;accent-color:#267246}
+.complete p{margin:6px 0 0;font-size:13px;color:#3f5c46}
+.complete-line{margin-top:10px;font-size:14px;font-weight:700;color:#2f4f35}
+.complete-line summary{min-height:44px;display:flex;align-items:center;cursor:pointer}
+.complete-line summary::-webkit-details-marker{display:none}
+.complete-line summary::after{content:"▾";margin-left:8px}
+.complete-line[open] summary::after{content:"▴"}
+.missing{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.missing-btn{min-height:44px;border:1px solid #e6c15a;border-radius:99px;padding:8px 14px;background:#fff8e1;color:#6b4b00;font:inherit;font-size:14px;font-weight:700;cursor:pointer}
+#addPhoto:focus{outline:3px solid #f4c865}

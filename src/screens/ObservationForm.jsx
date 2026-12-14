@@ -1,13 +1,15 @@
 import { useEffect, useRef, useState } from 'react';
+import { FormCompleteness } from '../components/Completeness.jsx';
 import FieldTools from '../components/FieldTools.jsx';
 import { useDraft } from '../components/useDraft.js';
 import { useVoiceRecorder } from '../components/useVoiceRecorder.js';
+import { completeness } from '../lib/completeness.js';
 import { changeRecord, getRecord, saveRecord } from '../lib/db.js';
 import { settled, track } from '../lib/extras.js';
 import { findPosition, gpsLocationText } from '../lib/gps.js';
 import { readPhotos } from '../lib/photos.js';
 import { buildRecord, emptyDraft, isUnchanged, recordToDraft, updateRecord } from '../lib/records.js';
-import { artwork, LOCATION_FIELD, NAME_FIELD, templates } from '../lib/templates.js';
+import { artwork, locationLabel, NAME_FIELD, templates } from '../lib/templates.js';
 
 // One labeled line of the journal. `number` picks the icon artwork.
 function Row({ type, number, label, id, invalid, children }) {
@@ -22,8 +24,16 @@ function Row({ type, number, label, id, invalid, children }) {
   );
 }
 
+// Scrolls to one part of the form. Pictures above it must have their size first, or it moves away again.
+async function goTo(field) {
+  const target = document.getElementById(field);
+  target?.focus({ preventScroll: true }); // at once: iPhones open the keyboard only right after a tap
+  await Promise.allSettled([...document.querySelectorAll('.journal img')].map(image => image.decode()));
+  target?.scrollIntoView({ block: 'center' });
+}
+
 // Loads the saved record first when editing.
-export default function ObservationForm({ type, recordId, online, back, replace }) {
+export default function ObservationForm({ type, recordId, focus, online, back, replace }) {
   const [record, setRecord] = useState(null);
   const [missing, setMissing] = useState(false);
   useEffect(() => {
@@ -41,10 +51,10 @@ export default function ObservationForm({ type, recordId, online, back, replace 
   }
   if (recordId && !record) return null;
   // A template that is already saved wins, also when going back to the template list.
-  return <Form type={record?.type || type} record={record} online={online} back={back} replace={replace} />;
+  return <Form type={record?.type || type} record={record} focus={focus} online={online} back={back} replace={replace} />;
 }
 
-function Form({ type, record, online, back, replace }) {
+function Form({ type, record, focus, online, back, replace }) {
   const template = templates[type];
   const [start] = useState(() => (record ? recordToDraft(record) : emptyDraft()));
   const form = useDraft(type, record?.id, start);
@@ -54,6 +64,10 @@ function Form({ type, record, online, back, replace }) {
   const nameInput = useRef(null);
   const saving = useRef(false);
   const photoWork = useRef(null); // photos still being shrunk
+
+  // Opened from a missing item in the notebook: go to it once the form is shown.
+  const ready = Boolean(draft);
+  useEffect(() => { if (ready && focus) goTo(focus); }, [ready, focus]);
 
   const voice = useVoiceRecorder(clip => update(old => ({ audio: [...old.audio, clip] })));
 
@@ -137,7 +151,7 @@ function Form({ type, record, online, back, replace }) {
                 <input id="name" ref={nameInput} maxLength={120} autoComplete="off" value={draft.name}
                   onChange={e => { update({ name: e.target.value }); setNameMissing(false); }} />
               </Row>
-              <Row type={type} number={1} label={LOCATION_FIELD} id="loc">
+              <Row type={type} number={1} label={locationLabel(type)} id="loc">
                 <input id="loc" maxLength={160} autoComplete="off" value={draft.location}
                   onChange={e => update({ location: e.target.value })} />
                 <button type="button" className="gps-mini" title="Use GPS location" aria-label="Use GPS location" onClick={addGps}>📍</button>
@@ -167,6 +181,7 @@ function Form({ type, record, online, back, replace }) {
             onRemoveGps={() => update({ gps: null, gpsRemoved: true })}
             onRemovePhoto={photo => update(old => ({ photos: old.photos.filter(p => p !== photo) }))}
             onRemoveClip={clip => update(old => ({ audio: old.audio.filter(c => c !== clip) }))} />
+          <FormCompleteness score={completeness(type, draft)} onPick={goTo} />
           <button className="btn primary" type="submit">{record ? '✓ Save changes' : '✓ Save observation'}</button>
           {unsaved && <button className="btn secondary" type="button" disabled={voice.recording} onClick={startOver}>{record ? 'Discard changes' : 'Start over'}</button>}
           {form.problem

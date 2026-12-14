@@ -40,7 +40,7 @@ export default function App() {
       <main>
         {screen === 'home' && <Home online={online} copy={copy} show={show} />}
         {screen === 'choose' && <ChooseTemplate recordId={view.recordId} home={home} back={back} show={show} />}
-        {screen === 'form' && <ObservationForm type={view.type} recordId={view.recordId} online={online} back={back} replace={replace} />}
+        {screen === 'form' && <ObservationForm type={view.type} recordId={view.recordId} focus={view.focus} online={online} back={back} replace={replace} />}
         {screen === 'captured' && <Captured key={view.recordId} recordId={view.recordId} home={home} show={show} replace={replace} />}
         {screen === 'saved' && <Saved edited={view.edited} home={home} show={show} />}
         {screen === 'notebook' && <Notebook key={String(view.waiting)} waiting={view.waiting} online={online} home={home} show={show} replace={replace} />}

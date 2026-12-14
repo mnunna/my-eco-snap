@@ -44,9 +44,9 @@ export default function Notebook({ waiting, online, home, show, replace }) {
   }
 
   // A Quick Capture has no template yet, unless one was chosen for its unsaved details.
-  function edit(record) {
+  function edit(record, focus) {
     const type = record.type || drafts.get(editKey(record));
-    show(type ? 'form' : 'choose', { type, recordId: record.id });
+    show(type ? 'form' : 'choose', { type, recordId: record.id, focus });
   }
   const shown = waiting ? records?.filter(needsDetails) : records;
 
@@ -62,7 +62,7 @@ export default function Notebook({ waiting, online, home, show, replace }) {
       {shown?.map(record => (
         <RecordCard key={record.id} record={record} online={online}
           backedUp={!unsafe.has(record.id)} hasDraft={drafts.has(editKey(record))}
-          onEdit={() => edit(record)}
+          onEdit={focus => edit(record, focus)}
           onDelete={() => confirm('Delete this observation?') && remove(() => deleteRecord(record.id), [record])} />
       ))}
       {records?.length > 0 && !waiting && !clearing && (

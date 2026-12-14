@@ -16,7 +16,7 @@ export default function FieldTools({ draft, voice, gpsMessage, online, onPhotos,
     <div className="tools">
       <h3>Field tools <small>work offline</small></h3>
       <div className="tool-btns">
-        <button type="button" className="tool" onClick={() => camera.current.click()}>
+        <button id="addPhoto" type="button" className="tool" onClick={() => camera.current.click()}>
           <span aria-hidden="true">📷</span>Photo
         </button>
         <button type="button" className={'tool' + (voice.recording ? ' recording' : '')} onClick={voice.toggle}>

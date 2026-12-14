@@ -1,6 +1,8 @@
 import { gpsText, mapUrl } from '../lib/gps.js';
-import { needsDetails } from '../lib/records.js';
-import { LOCATION_FIELD, templates } from '../lib/templates.js';
+import { completeness } from '../lib/completeness.js';
+import { needsDetails, recordToDraft } from '../lib/records.js';
+import { locationLabel, templates } from '../lib/templates.js';
+import { CardCompleteness } from './Completeness.jsx';
 import { Photo, VoiceClip } from './Media.jsx';
 
 export default function RecordCard({ record, online, backedUp, hasDraft, onEdit, onDelete }) {
@@ -18,7 +20,8 @@ export default function RecordCard({ record, online, backedUp, hasDraft, onEdit,
         {!backedUp && <span className="tag">Not backed up</span>}
         {hasDraft && <span className="tag warn">Unsaved changes</span>}
       </div>
-      {record.location && <p>{LOCATION_FIELD}: {record.location}</p>}
+      {(template || !record.type) && <CardCompleteness score={completeness(record.type, recordToDraft(record))} onPick={onEdit} />}
+      {record.location && <p>{locationLabel(record.type)}: {record.location}</p>}
       {Object.entries(record.details || {}).map(([field, value]) => value && <p key={field}>{field}: {value}</p>)}
       {record.gps && (
         <p className="gps-line">
@@ -34,7 +37,7 @@ export default function RecordCard({ record, online, backedUp, hasDraft, onEdit,
       )}
       {record.audio?.map((clip, i) => <VoiceClip key={i} clip={clip} />)}
       <div className="card-btns">
-        {(template || !record.type) && <button className="card-btn" onClick={onEdit}>{hasDraft ? 'Continue editing' : waiting ? 'Add details' : 'Edit'}</button>}
+        {(template || !record.type) && <button className="card-btn" onClick={() => onEdit()}>{hasDraft ? 'Continue editing' : waiting ? 'Add details' : 'Edit'}</button>}
         <button className="card-btn del-one" onClick={onDelete}>Delete</button>
       </div>
     </article>

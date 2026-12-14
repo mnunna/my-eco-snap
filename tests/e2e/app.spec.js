@@ -19,9 +19,10 @@ for (const [name, fields] of Object.entries({
 })) {
   test(`${name}: every field is saved and shown`, async () => {
     await openTemplate(page, name);
+    const place = fields.join().includes('Habitat') ? 'Location' : 'Location / habitat'; // never asked twice
     const colon = fields[0].endsWith(':') ? ':' : '';
     await page.getByLabel('Discovery name' + colon, { exact: true }).fill('My find');
-    await page.getByLabel('Location / habitat' + colon, { exact: true }).fill('By the stream');
+    await page.getByLabel(place + colon, { exact: true }).fill('By the stream');
     for (const field of fields) await page.getByLabel(field, { exact: true }).fill('value of ' + field);
     await page.locator('#notes').fill('Line one\nLine two');
     expect(await page.locator('form img').evaluateAll(imgs => imgs.filter(i => i.complete && !i.naturalWidth).length)).toBe(0);
@@ -29,7 +30,7 @@ for (const [name, fields] of Object.entries({
     await expect(page.getByText('Observation saved!')).toBeVisible();
     await openNotebook();
     const card = page.locator('.record');
-    for (const text of ['My find', 'Location / habitat: By the stream', 'Line one', name, ...fields.map(f => 'value of ' + f)]) {
+    for (const text of ['My find', place + ': By the stream', 'Line one', name, ...fields.map(f => 'value of ' + f)]) {
       await expect(card).toContainText(text);
     }
   });
