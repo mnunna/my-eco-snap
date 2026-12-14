@@ -1,6 +1,6 @@
 import { changeRecord, saveRecord } from './db.js';
 import { addClipToDraft, draftKey, track } from './extras.js';
-import { findPosition } from './gps.js';
+import { findPosition, gpsText } from './gps.js';
 import { readPhotos } from './photos.js';
 import { buildQuickRecord } from './records.js';
 
@@ -19,6 +19,42 @@ export async function quickCapture(files) {
   addPosition(record.id); // not waited for
   tellScreens();
   return record.id;
+}
+
+// Field Mode: a voice note without a photo. It stops when the clip ends, so the start is worked out from its length.
+export const quickVoiceNote = clip => track((async () => {
+  const startedAt = new Date(new Date(clip.recordedAt) - clip.duration * 1000);
+  const record = { ...buildQuickRecord([], startedAt), audio: [clip] };
+  await saveRecord(record);
+  navigator.storage?.persist?.().catch(() => {});
+  addPosition(record.id); // not waited for
+  tellScreens();
+  return record.id;
+})());
+
+// Field Mode: a position without a photo. Nothing is stored until it is found, so there are no empty observations.
+// Kept here and not on the screen, because the search goes on when the user opens another screen.
+const NO_LOCATION = { state: 'idle', text: '' };
+let location = NO_LOCATION;
+export const locationCapture = () => location;
+function setLocation(state, text) {
+  location = { state, text };
+  tellScreens();
+}
+export const forgetLocationResult = () => { if (location.state !== 'finding') location = NO_LOCATION; };
+
+export async function quickLocation() {
+  if (location.state === 'finding') return;
+  const tappedAt = new Date();
+  setLocation('finding', 'You can carry on.');
+  try {
+    const gps = await findPosition();
+    await saveRecord({ ...buildQuickRecord([], tappedAt), gps });
+    navigator.storage?.persist?.().catch(() => {});
+    setLocation('saved', '✓ Saved: ' + gpsText(gps));
+  } catch (e) {
+    setLocation('failed', 'Not saved. ' + (e.name === 'QuotaExceededError' ? 'Device storage is full.' : e.message));
+  }
 }
 
 // Changes only the given part of the stored record. `change` returns null to leave it alone.

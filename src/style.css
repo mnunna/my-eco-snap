@@ -160,3 +160,21 @@ a.menu-btn{text-decoration:none}.menu-btn:disabled{cursor:default}
 .missing{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
 .missing-btn{min-height:44px;border:1px solid #e6c15a;border-radius:99px;padding:8px 14px;background:#fff8e1;color:#6b4b00;font:inherit;font-size:14px;font-weight:700;cursor:pointer}
 #addPhoto:focus{outline:3px solid #f4c865}
+
+
+/* Comfortable controls: nothing to tap is smaller than 44 by 44 px */
+.gps-mini{width:44px;height:44px;right:3px}
+.j-input input{min-height:50px}
+.j-plant .j-input input,.j-animal .j-input input{min-height:50px}
+.j-input:has(.gps-mini) input{padding-right:50px}
+.linkish{min-height:44px;padding:0 12px}
+.rm-a{min-height:44px;min-width:44px}
+.gps-out a,.gps-line a{display:inline-flex;align-items:center;min-height:44px}
+.rm{top:0;right:0;width:44px;height:44px;background:none;position:absolute;display:grid;place-items:center}
+.rm::before{content:"";position:absolute;width:30px;height:30px;border-radius:50%;background:#000a;z-index:-1}
+.rm{z-index:0}
+
+.switch{flex:none;min-width:56px;padding:6px 10px;border-radius:99px;background:#dfe8dc;color:#33523a;font-size:14px;font-weight:800;text-align:center}
+.gps-out .rm-a{margin-left:10px;vertical-align:middle}
+.j-plant .j-input:has(.gps-mini) input{padding-left:8px}
+@media(max-width:350px){.j-reptile .j-label{font-size:11.5px;gap:4px;padding-right:2px}.j-reptile .j-label img{width:30px;height:30px}}

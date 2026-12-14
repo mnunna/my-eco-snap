@@ -20,7 +20,7 @@ function Position({ record }) {
   );
 }
 
-// Shown after a Quick Capture. The photo is already saved, so every step here is optional.
+// Shown after a photo or voice note. It is already saved, so every step here is optional.
 export default function Captured({ recordId, home, show, replace }) {
   const [record, setRecord] = useState(null); // null until loaded, undefined if deleted
   useRecordsChanged(() => { getRecord(recordId).then(setRecord, () => setRecord(undefined)); });
@@ -39,7 +39,7 @@ export default function Captured({ recordId, home, show, replace }) {
   return (
     <section className="screen captured">
       <button className="back" onClick={home}>← Home</button>
-      <h2>✓ Photo saved!</h2>
+      <h2>✓ {record.photos.length ? 'Photo' : 'Voice note'} saved!</h2>
       <p className="muted">{new Date(record.createdAt).toLocaleString()} · stored on this device</p>
       <div className="photo-list">
         {record.photos.map((photo, i) => <Photo key={i} photo={photo} alt={'Captured photo ' + (i + 1)} />)}

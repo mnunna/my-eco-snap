@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { quickCapture } from '../lib/quick.js';
 
 // Opens the camera, saves the photo, then calls onSaved with the new record's ID.
-export default function QuickCaptureButton({ className, onSaved, children }) {
+export default function QuickCaptureButton({ className, disabled, onSaved, children }) {
   const [saving, setSaving] = useState(false);
   const camera = useRef(null);
   const here = useRef(false);
@@ -27,7 +27,7 @@ export default function QuickCaptureButton({ className, onSaved, children }) {
 
   return (
     <>
-      <button type="button" className={className} disabled={saving} onClick={() => camera.current.click()}>
+      <button type="button" className={className} disabled={disabled || saving} onClick={() => camera.current.click()}>
         {children(saving)}
       </button>
       <input ref={camera} className="quick-input" type="file" accept="image/*" capture="environment" hidden onChange={take} />

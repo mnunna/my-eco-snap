@@ -13,6 +13,8 @@
 <link rel="manifest" href="/manifest.webmanifest">
 <link rel="icon" href="/icon.svg" type="image/svg+xml">
 <title>EcoSnap — Discover Nature</title>
+<!-- Before anything is drawn, so Field Mode never flashes a bright screen. The switch is in src/lib/fieldMode.js. -->
+<script>try { if (localStorage.getItem('ecosnap-field-mode')) document.documentElement.classList.add('field'); } catch {}</script>
 </head>
 <body>
 <div id="root"></div>

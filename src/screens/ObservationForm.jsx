@@ -142,7 +142,7 @@ function Form({ type, record, focus, online, back, replace }) {
       {record && <p className="notice">Editing an observation from {new Date(record.createdAt).toLocaleString()}</p>}
       {form.continued && <p className="notice">Your unsaved {record ? 'changes are' : 'draft is'} back.</p>}
       <form className={'journal j-' + type} noValidate onSubmit={save}>
-        <h2 className="sr-only">{template.name} observation</h2>
+        <h2 className="sr-only form-title">{template.name} observation</h2>
         <img className="j-head" src={artwork(type, 'head.jpg')} alt={`EcoSnap Field Journal — ${template.name} observation`} />
         <div className="j-body">
           <div className="j-main">

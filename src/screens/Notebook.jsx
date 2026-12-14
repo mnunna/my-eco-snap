@@ -58,7 +58,7 @@ export default function Notebook({ waiting, online, home, show, replace }) {
       {waiting && <button className="card-btn" onClick={() => replace('notebook')}>Show all observations</button>}
       {problem && <p>{problem}</p>}
       {records && !waiting && <BackupCard total={records.length} unsafe={unsafe.size} onChange={load} startBackup={startBackup} />}
-      {shown?.length === 0 && <p className="muted">{waiting ? '✓ Nothing is waiting for details.' : 'No observations yet. Tap New Observation to start.'}</p>}
+      {shown?.length === 0 && <p className="muted">{waiting ? '✓ Nothing is waiting for details.' : 'No observations yet. Go to the home screen to start.'}</p>}
       {shown?.map(record => (
         <RecordCard key={record.id} record={record} online={online}
           backedUp={!unsafe.has(record.id)} hasDraft={drafts.has(editKey(record))}
