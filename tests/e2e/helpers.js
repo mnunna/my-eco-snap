@@ -76,6 +76,11 @@ export const offlineReady = page => page.evaluate(async () => {
   await navigator.serviceWorker.ready;
   while (!navigator.serviceWorker.controller) await new Promise(r => setTimeout(r, 50));
 });
+// Opens the app fresh, as from its icon. (Reloading would return to the last screen.)
+export async function launch(page, site) {
+  await page.goto('about:blank');
+  await page.goto(site.url);
+}
 export async function openTemplate(page, name) {
   await page.getByRole('button', { name: 'New Observation' }).click();
   await page.getByRole('button', { name: name + ' observation' }).click();

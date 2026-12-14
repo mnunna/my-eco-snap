@@ -20,4 +20,29 @@ export function buildRecord(type, draft, id = crypto.randomUUID(), now = new Dat
   };
 }
 
+// Opens a saved record in the form.
+export const recordToDraft = record => ({
+  name: record.species, location: record.location || '', details: { ...record.details }, notes: record.notes || '',
+  photos: record.photos || [], audio: record.audio || [], gps: record.gps || null,
+});
+
+// Saves changes to the same record: same ID and creation time, new updated time.
+export function updateRecord(record, draft, now = new Date()) {
+  const changed = buildRecord(record.type, draft, record.id, now);
+  return {
+    ...record, ...changed,
+    details: { ...record.details, ...changed.details },
+    createdAt: record.createdAt, updatedAt: now.toISOString(),
+  };
+}
+
+const TEXT = ['name', 'location', 'notes'];
+const sameItems = (a, b) => a.length === b.length && a.every((item, i) => item === b[i]);
+const filledIn = details => JSON.stringify(Object.entries(details).filter(([, value]) => value).sort());
+
+// True when nothing has been entered or changed, so there is no need for a draft.
+export const isUnchanged = (draft, start) =>
+  TEXT.every(field => draft[field] === start[field]) && filledIn(draft.details) === filledIn(start.details)
+  && draft.gps === start.gps && sameItems(draft.photos, start.photos) && sameItems(draft.audio, start.audio);
+
 export const formatLength = seconds => Math.floor(seconds / 60) + ':' + String(Math.floor(seconds % 60)).padStart(2, '0');

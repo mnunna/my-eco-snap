@@ -1,10 +1,12 @@
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import FieldTools from '../components/FieldTools.jsx';
+import { useDraft } from '../components/useDraft.js';
 import { useVoiceRecorder } from '../components/useVoiceRecorder.js';
-import { saveRecord } from '../lib/db.js';
+import { getRecord, saveRecord } from '../lib/db.js';
+import { track } from '../lib/extras.js';
 import { findPosition, gpsLocationText } from '../lib/gps.js';
 import { readPhotos } from '../lib/photos.js';
-import { buildRecord, emptyDraft } from '../lib/records.js';
+import { buildRecord, emptyDraft, isUnchanged, recordToDraft, updateRecord } from '../lib/records.js';
 import { artwork, LOCATION_FIELD, NAME_FIELD, templates } from '../lib/templates.js';
 
 // One labeled line of the journal. `number` picks the icon artwork.
@@ -20,30 +22,64 @@ function Row({ type, number, label, id, invalid, children }) {
   );
 }
 
-export default function ObservationForm({ type, online, show }) {
+// Loads the saved record first when editing.
+export default function ObservationForm({ type, recordId, online, back, replace }) {
+  const [record, setRecord] = useState(null);
+  const [missing, setMissing] = useState(false);
+  useEffect(() => {
+    if (recordId) getRecord(recordId).then(found => (found ? setRecord(found) : setMissing(true)), () => setMissing(true));
+  }, [recordId]);
+
+  if (missing) {
+    return (
+      <section className="screen">
+        <button className="back" onClick={back}>← Back</button>
+        <p>This observation is no longer on this device.</p>
+      </section>
+    );
+  }
+  if (recordId && !record) return null;
+  return <Form type={type} record={record} online={online} back={back} replace={replace} />;
+}
+
+function Form({ type, record, online, back, replace }) {
   const template = templates[type];
-  const [draft, setDraft] = useState(emptyDraft);
+  const [start] = useState(() => (record ? recordToDraft(record) : emptyDraft()));
+  const form = useDraft(type, record?.id, start);
+  const { draft, update } = form;
   const [nameMissing, setNameMissing] = useState(false);
   const [gpsMessage, setGpsMessage] = useState('');
   const nameInput = useRef(null);
   const saving = useRef(false);
+  const photoWork = useRef(null); // photos still being shrunk
 
-  const change = changes => setDraft(old => ({ ...old, ...changes }));
-  const voice = useVoiceRecorder(clip => setDraft(old => ({ ...old, audio: [...old.audio, clip] })));
+  const voice = useVoiceRecorder(clip => update(old => ({ audio: [...old.audio, clip] })));
 
-  async function addPhotos(files) {
-    const photos = await readPhotos(files);
-    setDraft(old => ({ ...old, photos: [...old.photos, ...photos] }));
+  function addPhotos(files) {
+    const earlier = photoWork.current;
+    const work = (async () => {
+      await earlier;
+      const photos = await readPhotos(files);
+      update(old => ({ photos: [...old.photos, ...photos] }));
+    })();
+    photoWork.current = track(work);
   }
 
   async function addGps() {
     setGpsMessage('📡 Finding your location… (works without internet, best outdoors)');
     try {
       const gps = await findPosition();
-      setDraft(old => ({ ...old, gps, location: old.location.trim() ? old.location : gpsLocationText(gps) }));
+      update(old => ({ gps, location: old.location.trim() ? old.location : gpsLocationText(gps) }));
       setGpsMessage('');
     } catch (e) {
       setGpsMessage(e.message);
+    }
+  }
+
+  function startOver() {
+    if (confirm(record ? 'Discard your unsaved changes?' : 'Clear this form and start over?')) {
+      setNameMissing(false);
+      form.startOver();
     }
   }
 
@@ -58,19 +94,28 @@ export default function ObservationForm({ type, online, show }) {
     }
     saving.current = true;
     try {
-      await saveRecord(buildRecord(type, draft));
+      await photoWork.current;
+      form.pause();
+      await saveRecord(record ? updateRecord(record, form.latest()) : buildRecord(type, form.latest()));
+      await form.remove();
       navigator.storage?.persist?.().catch(() => {}); // ask the browser not to clear our data
-      show('saved');
+      replace('saved', { edited: Boolean(record) });
     } catch (e) {
+      form.resume();
       alert('Saving failed: ' + e.message + (e.name === 'QuotaExceededError' ? ' — device storage is full.' : ''));
     } finally {
       saving.current = false;
     }
   }
 
+  if (!draft) return null; // still loading, only for a moment
+  const unsaved = !isUnchanged(draft, start);
+
   return (
     <section id="formScreen" className="screen">
-      <button className="back" onClick={() => show('choose')}>← Templates</button>
+      <button className="back" onClick={back}>← Back</button>
+      {record && <p className="notice">Editing an observation from {new Date(record.createdAt).toLocaleString()}</p>}
+      {form.continued && <p className="notice">Your unsaved {record ? 'changes are' : 'draft is'} back.</p>}
       <form className={'journal j-' + type} noValidate onSubmit={save}>
         <h2 className="sr-only">{template.name} observation</h2>
         <img className="j-head" src={artwork(type, 'head.jpg')} alt={`EcoSnap Field Journal — ${template.name} observation`} />
@@ -79,17 +124,17 @@ export default function ObservationForm({ type, online, show }) {
             <div className="j-fields">
               <Row type={type} number={0} label={NAME_FIELD} id="name" invalid={nameMissing}>
                 <input id="name" ref={nameInput} maxLength={120} autoComplete="off" value={draft.name}
-                  onChange={e => { change({ name: e.target.value }); setNameMissing(false); }} />
+                  onChange={e => { update({ name: e.target.value }); setNameMissing(false); }} />
               </Row>
               <Row type={type} number={1} label={LOCATION_FIELD} id="loc">
                 <input id="loc" maxLength={160} autoComplete="off" value={draft.location}
-                  onChange={e => change({ location: e.target.value })} />
+                  onChange={e => update({ location: e.target.value })} />
                 <button type="button" className="gps-mini" title="Use GPS location" aria-label="Use GPS location" onClick={addGps}>📍</button>
               </Row>
               {template.details.map((field, i) => (
                 <Row key={field} type={type} number={i + 2} label={field} id={'detail' + i}>
                   <input id={'detail' + i} maxLength={160} autoComplete="off" value={draft.details[field] || ''}
-                    onChange={e => change({ details: { ...draft.details, [field]: e.target.value } })} />
+                    onChange={e => update(old => ({ details: { ...old.details, [field]: e.target.value } }))} />
                 </Row>
               ))}
             </div>
@@ -102,16 +147,20 @@ export default function ObservationForm({ type, online, show }) {
                 <span>Field notes<span className="colon">:</span></span>
               </label>
               <textarea id="notes" rows="6" maxLength={4000} placeholder="What did you observe?" value={draft.notes}
-                onChange={e => change({ notes: e.target.value })} />
+                onChange={e => update({ notes: e.target.value })} />
             </div>
             <img className="j-art" src={artwork(type, 'art.png')} alt="" />
           </div>
           <FieldTools draft={draft} voice={voice} gpsMessage={gpsMessage} online={online}
             onPhotos={addPhotos} onGps={addGps}
-            onRemovePhoto={photo => setDraft(old => ({ ...old, photos: old.photos.filter(p => p !== photo) }))}
-            onRemoveClip={clip => setDraft(old => ({ ...old, audio: old.audio.filter(c => c !== clip) }))} />
-          <button className="btn primary" type="submit">✓ Save observation</button>
-          <p className="fine">Saved on this device — works with or without internet.</p>
+            onRemoveGps={() => update({ gps: null })}
+            onRemovePhoto={photo => update(old => ({ photos: old.photos.filter(p => p !== photo) }))}
+            onRemoveClip={clip => update(old => ({ audio: old.audio.filter(c => c !== clip) }))} />
+          <button className="btn primary" type="submit">{record ? '✓ Save changes' : '✓ Save observation'}</button>
+          {unsaved && <button className="btn secondary" type="button" disabled={voice.recording} onClick={startOver}>{record ? 'Discard changes' : 'Start over'}</button>}
+          {form.problem
+            ? <p className="fine problem" role="alert">This draft could not be saved. Your device may be full. Save the observation before leaving.</p>
+            : <p className="fine">{unsaved ? 'Draft kept on this device until you save.' : 'Saved on this device — works with or without internet.'}</p>}
         </div>
         {template.footArt && <img className="j-foot" src={artwork(type, 'art.png')} alt="" />}
       </form>

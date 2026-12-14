@@ -4,7 +4,7 @@ import { isSavedForOffline, saveForOffline } from '../lib/offline.js';
 
 const SAVED_TEXT = { checking: 'Checking…', yes: 'Ready ✓', no: 'Not yet', unknown: 'Unavailable' };
 
-export default function Offline({ online, show }) {
+export default function Offline({ online, home }) {
   const [saved, setSaved] = useState('checking');
   const [count, setCount] = useState('—');
   const [button, setButton] = useState('⟳ Make app available offline');
@@ -33,7 +33,7 @@ export default function Offline({ online, show }) {
 
   return (
     <section className="screen">
-      <button className="back" onClick={() => show('home')}>← Home</button>
+      <button className="back" onClick={home}>← Home</button>
       <h2>Offline Mode</h2>
       <p className="muted">EcoSnap works without internet. Observations are saved on this device.</p>
       <div className="off-card">

@@ -1,5 +1,5 @@
-import { useState } from 'react';
 import { useOnline } from './components/useOnline.js';
+import { useScreens } from './components/useScreens.js';
 import Home from './screens/Home.jsx';
 import ChooseTemplate from './screens/ChooseTemplate.jsx';
 import ObservationForm from './screens/ObservationForm.jsx';
@@ -9,13 +9,8 @@ import Offline from './screens/Offline.jsx';
 
 export default function App() {
   const online = useOnline();
-  const [screen, setScreen] = useState('home');
-  const [template, setTemplate] = useState('plant');
-
-  function show(next) {
-    setScreen(next);
-    window.scrollTo(0, 0);
-  }
+  const { view, show, replace, back, home } = useScreens();
+  const { screen } = view;
 
   return (
     <div className={'shell' + (screen === 'home' ? ' on-home' : '')}>
@@ -33,11 +28,11 @@ export default function App() {
       </header>
       <main>
         {screen === 'home' && <Home show={show} />}
-        {screen === 'choose' && <ChooseTemplate show={show} onChoose={type => { setTemplate(type); show('form'); }} />}
-        {screen === 'form' && <ObservationForm type={template} online={online} show={show} />}
-        {screen === 'saved' && <Saved show={show} />}
-        {screen === 'notebook' && <Notebook online={online} show={show} />}
-        {screen === 'offline' && <Offline online={online} show={show} />}
+        {screen === 'choose' && <ChooseTemplate home={home} show={show} />}
+        {screen === 'form' && <ObservationForm type={view.type} recordId={view.recordId} online={online} back={back} replace={replace} />}
+        {screen === 'saved' && <Saved edited={view.edited} home={home} show={show} />}
+        {screen === 'notebook' && <Notebook online={online} home={home} show={show} />}
+        {screen === 'offline' && <Offline online={online} home={home} />}
       </main>
       <footer>EcoSnap • FLL BioGlow student prototype</footer>
     </div>

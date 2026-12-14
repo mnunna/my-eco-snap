@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { track } from '../lib/extras.js';
 
 const FORMATS = ['audio/webm;codecs=opus', 'audio/webm', 'audio/mp4', 'audio/ogg;codecs=opus'];
 const pickFormat = () => FORMATS.find(format => MediaRecorder.isTypeSupported?.(format)) || '';
@@ -13,12 +14,13 @@ export function useVoiceRecorder(onClip) {
   const deliver = useRef(onClip);
   useEffect(() => { deliver.current = onClip; });
 
-  // Leaving the form stops the microphone and discards an unfinished clip.
+  // Leaving the form stops the microphone. What was recorded so far is still delivered.
   useEffect(() => {
     left.current = false;
     return () => {
       left.current = true;
-      recorder.current?.stop();
+      const rec = recorder.current;
+      if (rec) track(new Promise(done => { rec.addEventListener('stop', done); rec.stop(); }));
     };
   }, []);
 
@@ -56,7 +58,6 @@ export function useVoiceRecorder(onClip) {
     rec.onstop = () => {
       closeMicrophone();
       recorder.current = null;
-      if (left.current) return;
       setRecording(false);
       if (!chunks.length) return;
       const blob = new Blob(chunks, { type: rec.mimeType || format || 'audio/webm' });

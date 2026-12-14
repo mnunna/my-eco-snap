@@ -1,40 +1,23 @@
-// Observations are stored in this browser, on this device (IndexedDB).
+import { database } from './idb.js';
+
+// Observations are stored in this browser, on this device.
 // The name, version and record format are the same as V1. Do not raise the
 // version: V1 could no longer open the data if we had to go back to it.
-const DB_NAME = 'EcoSnapFieldNotebook';
-const DB_VERSION = 1;
+const run = database('EcoSnapFieldNotebook', 1, db => {
+  if (!db.objectStoreNames.contains('observations')) db.createObjectStore('observations', { keyPath: 'id' });
+});
 const STORE = 'observations';
 
-function open() {
-  return new Promise((resolve, reject) => {
-    const req = indexedDB.open(DB_NAME, DB_VERSION);
-    req.onupgradeneeded = () => {
-      if (!req.result.objectStoreNames.contains(STORE)) req.result.createObjectStore(STORE, { keyPath: 'id' });
-    };
-    req.onsuccess = () => resolve(req.result);
-    req.onerror = () => reject(req.error);
-  });
-}
+export const saveRecord = record => run(STORE, 'readwrite', store => store(STORE).put(record));
+export const getRecord = id => run(STORE, 'readonly', store => store(STORE).get(id));
+export const deleteRecord = id => run(STORE, 'readwrite', store => store(STORE).delete(id));
+export const clearRecords = () => run(STORE, 'readwrite', store => store(STORE).clear());
 
-// Runs one action and finishes only when it is safely on disk.
-async function run(mode, action) {
-  const db = await open();
-  try {
-    return await new Promise((resolve, reject) => {
-      const tx = db.transaction(STORE, mode);
-      const req = action(tx.objectStore(STORE));
-      tx.oncomplete = () => resolve(req.result);
-      tx.onerror = tx.onabort = () => reject(tx.error || req.error);
-    });
-  } finally {
-    db.close();
-  }
-}
+// Saves them all, or none if anything goes wrong.
+export const saveRecords = records =>
+  run(STORE, 'readwrite', store => { for (const record of records) store(STORE).put(record); });
 
-export const saveRecord = record => run('readwrite', store => store.put(record));
-export const deleteRecord = id => run('readwrite', store => store.delete(id));
-export const clearRecords = () => run('readwrite', store => store.clear());
 export async function listRecords() {
-  const records = await run('readonly', store => store.getAll());
+  const records = await run(STORE, 'readonly', store => store(STORE).getAll());
   return records.sort((a, b) => b.createdAt.localeCompare(a.createdAt)); // newest first
 }

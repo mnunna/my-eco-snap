@@ -1,0 +1,75 @@
+import { database } from './idb.js';
+
+// Drafts and backup status. Kept apart from the observations so that database never has to change.
+//   drafts      what was typed, one per template and one per edited record
+//   draftMedia  its photos and voice notes, separate so typing does not rewrite them
+//   backups     which version of each record is in a backup
+const run = database('EcoSnapExtras', 1, db => {
+  db.createObjectStore('drafts', { keyPath: 'key' });
+  db.createObjectStore('draftMedia', { keyPath: 'key' });
+  db.createObjectStore('backups', { keyPath: 'id' });
+});
+
+export const draftKey = (type, recordId) => (recordId ? 'edit:' + recordId : type);
+
+// Drafts are written one after another, and reading waits for unfinished work,
+// so an old draft can never replace a newer one.
+let queue = Promise.resolve();
+const unfinished = new Set();
+function inOrder(action) {
+  const result = queue.then(action);
+  queue = result.catch(() => {});
+  return result;
+}
+// Work that will still add to a draft, such as a photo being shrunk.
+export function track(work) {
+  unfinished.add(work);
+  const done = () => unfinished.delete(work);
+  work.then(done, done);
+  return work;
+}
+async function settled() {
+  while (unfinished.size) await Promise.allSettled([...unfinished]);
+  await queue;
+}
+
+// `media` is left out when the photos and voice notes have not changed.
+export const saveDraft = (draft, media) => inOrder(() =>
+  run(['drafts', 'draftMedia'], 'readwrite', store => {
+    store('drafts').put(draft);
+    if (media) store('draftMedia').put({ key: draft.key, ...media });
+  }));
+
+export const deleteDraft = key => inOrder(() =>
+  run(['drafts', 'draftMedia'], 'readwrite', store => {
+    store('drafts').delete(key);
+    store('draftMedia').delete(key);
+  }));
+
+export async function loadDraft(key) {
+  await settled();
+  const draft = await run('drafts', 'readonly', store => store('drafts').get(key));
+  if (!draft) return null;
+  const media = await run('draftMedia', 'readonly', store => store('draftMedia').get(key));
+  return { ...draft, photos: media?.photos ?? [], audio: media?.audio ?? [] };
+}
+
+export async function listDrafts() {
+  await settled();
+  const drafts = await run('drafts', 'readonly', store => store('drafts').getAll());
+  return drafts.sort((a, b) => b.savedAt.localeCompare(a.savedAt));
+}
+
+// A record that is edited gets a new version, so an older backup no longer counts.
+export const versionOf = record => record.updatedAt || record.createdAt;
+
+export const markBackedUp = records =>
+  run('backups', 'readwrite', store => {
+    for (const record of records) store('backups').put({ id: record.id, version: versionOf(record) });
+  });
+
+export async function notBackedUp(records) {
+  const rows = await run('backups', 'readonly', store => store('backups').getAll());
+  const versions = new Map(rows.map(row => [row.id, row.version]));
+  return records.filter(record => versions.get(record.id) !== versionOf(record));
+}
