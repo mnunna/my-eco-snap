@@ -3,7 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#174a34">
+<meta name="theme-color" media="(prefers-color-scheme: light)" content="#f4f7ef">
+<meta name="theme-color" media="(prefers-color-scheme: dark)" content="#0a1614">
 <meta name="description" content="EcoSnap: offline field notebook for rainforest observations">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -13,8 +14,8 @@
 <link rel="manifest" href="/manifest.webmanifest">
 <link rel="icon" href="/icon.svg" type="image/svg+xml">
 <title>EcoSnap — Discover Nature</title>
-<!-- Before anything is drawn, so Field Mode never flashes a bright screen. The switch is in src/lib/fieldMode.js. -->
-<script>try { if (localStorage.getItem('ecosnap-field-mode')) document.documentElement.classList.add('field'); } catch {}</script>
+<!-- Before anything is drawn, so the chosen theme and Glove Mode never flash. The switches are in src/lib/theme.js and src/lib/fieldMode.js. -->
+<script>try { const page = document.documentElement, theme = localStorage.getItem('ecosnap-theme'); if (theme === 'light' || theme === 'dark') page.dataset.theme = theme; if (localStorage.getItem('ecosnap-field-mode')) page.classList.add('field'); } catch {}</script>
 </head>
 <body>
 <div id="root"></div>

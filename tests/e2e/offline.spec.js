@@ -86,7 +86,7 @@ test('losing the connection is explained in plain words', async ({ phone }) => {
   await expect(page.locator('.status')).toHaveText('✓ Ready for offline');
   await expect(page.locator('.off-note')).toHaveCount(0);
   await phone.setOffline(true);
-  await expect(page.locator('.status')).toHaveText('OFFLINE');
+  await expect(page.locator('.status')).toHaveText('Offline');
   await expect(page.locator('.off-note')).toContainText('EcoSnap still works');
   await phone.setOffline(false);
   await expect(page.locator('.status')).toHaveText('✓ Ready for offline');
@@ -114,7 +114,7 @@ test('the menu does not move when the save button comes and goes', async () => {
   const before = await top();
   await forgetFiles();
   await expect(saveButton()).toBeVisible();
-  await expect(page.locator('.status')).toHaveText('ONLINE'); // no promise until it is saved
+  await expect(page.locator('.status')).toHaveText('Online'); // no promise until it is saved
   expect(await top()).toBe(before);
 });
 

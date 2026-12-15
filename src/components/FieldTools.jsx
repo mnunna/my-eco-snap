@@ -1,6 +1,7 @@
 import { useRef } from 'react';
 import { formatLength } from '../lib/records.js';
 import { gpsText, mapUrl } from '../lib/gps.js';
+import Icon from './Icon.jsx';
 import { Photo, VoiceClip } from './Media.jsx';
 
 // The photo, voice and GPS buttons, and what has been captured so far.
@@ -17,13 +18,13 @@ export default function FieldTools({ draft, voice, gpsMessage, online, onPhotos,
       <h3>Field tools <small>work offline</small></h3>
       <div className="tool-btns">
         <button id="addPhoto" type="button" className="tool" onClick={() => camera.current.click()}>
-          <span aria-hidden="true">📷</span>Photo
+          <Icon name="camera" />Photo
         </button>
         <button type="button" className={'tool' + (voice.recording ? ' recording' : '')} onClick={voice.toggle}>
-          <span aria-hidden="true">🎙️</span><b>{voice.recording ? 'Stop' : 'Record'}</b>
+          <Icon name={voice.recording ? 'stop' : 'mic'} /><b>{voice.recording ? 'Stop' : 'Record'}</b>
         </button>
         <button type="button" className="tool" onClick={onGps}>
-          <span aria-hidden="true">📍</span>GPS
+          <Icon name="target" />GPS
         </button>
       </div>
       <input ref={camera} type="file" accept="image/*" capture="environment" hidden onChange={takeFiles} />

@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import Icon from '../components/Icon.jsx';
 import { Photo, VoiceClip } from '../components/Media.jsx';
 import Position from '../components/Position.jsx';
 import QuickCaptureButton from '../components/QuickCaptureButton.jsx';
@@ -34,7 +35,7 @@ export default function Captured({ recordId, home, show, replace }) {
       </div>
       <div role="status"><Position record={record} /></div>
       <button type="button" className={'tool' + (voice.recording ? ' recording' : '')} onClick={voice.toggle}>
-        <span aria-hidden="true">🎙️</span>
+        <Icon name={voice.recording ? 'stop' : 'mic'} />
         <b>{voice.recording ? `Stop (${formatLength(voice.seconds)})` : 'Add a voice note'}</b>
       </button>
       {record.audio.map(clip => <VoiceClip key={clip.recordedAt} clip={clip} />)}

@@ -12,9 +12,9 @@ const save = () => page.getByRole('button', { name: 'Save observation' }).click(
 const openNotebook = () => page.getByRole('button', { name: 'View field notebook' }).click();
 
 for (const [name, fields] of Object.entries({
-  Plant: ['Leaf shape:', 'Leaf color:', 'Plant height:'],
+  Plant: ['Leaf shape', 'Leaf color', 'Plant height'],
   Animal: ['Animal type', 'Behavior', 'Habitat'],
-  Reptile: ['Skin pattern:', 'Habitat:', 'Movement:'],
+  Reptile: ['Skin pattern', 'Habitat', 'Movement'],
   Fungi: ['Growing on', 'Nearby tree', 'Specimen kept'],
   Amphibian: ['Life stage', 'Habitat', 'Seen or heard'],
   'Carbon Cycle': ['Observation type', 'Carbon source', 'Environmental impact'],
@@ -22,13 +22,11 @@ for (const [name, fields] of Object.entries({
   test(`${name}: every field is saved and shown`, async () => {
     await openTemplate(page, name);
     const place = fields.join().includes('Habitat') ? 'Location' : 'Location / habitat'; // never asked twice
-    const colon = fields[0].endsWith(':') ? ':' : '';
     const box = name => page.getByRole('textbox', { name, exact: true }); // as a screen reader finds it
-    await box('Discovery name' + colon).fill('My find');
-    await box(place + colon).fill('By the stream');
+    await box('Discovery name').fill('My find');
+    await box(place).fill('By the stream');
     for (const field of fields) await box(field).fill('value of ' + field);
     await page.locator('#notes').fill('Line one\nLine two');
-    expect(await page.locator('form img').evaluateAll(imgs => imgs.filter(i => i.complete && !i.naturalWidth).length)).toBe(0);
     await save();
     await expect(page.getByText('Observation saved!')).toBeVisible();
     await openNotebook();
@@ -173,7 +171,7 @@ test('works with no signal: open, save, read, export and share', async ({ site }
   await launch(page, site);
   await openTemplate(page, 'Reptile');
   await page.locator('#name').fill('Offline gecko');
-  expect(await page.locator('form img').evaluateAll(imgs => Promise.all(imgs.map(i => i.decode().then(() => 'ok', () => i.src))))).toEqual(Array(10).fill('ok'));
+  expect(await page.evaluate(() => fetch('/img/rainforest.jpg').then(r => r.ok))).toBe(true); // the photo is saved for offline too
   await save();
   await expect(page.getByText('Observation saved!')).toBeVisible();
   await launch(page, site);

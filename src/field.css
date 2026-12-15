@@ -1,89 +1,84 @@
-/* Field Mode: for gloves, wet hands and low light.
+/* Glove Mode: for gloves, wet hands and rain. Works in both themes.
    Every rule starts with .field, so nothing here can change the normal screens.
-   Controls are at least 64 px tall. Text has a contrast of at least 7 to 1.
-   tests/e2e/looks.spec.js measures both. */
+   Controls are at least 64 px. Text has a contrast of at least 7 to 1, and no photo is behind it.
+   tests/e2e/looks.spec.js measures all three. */
 
-.field{--back:#07100a;--card:#12211a;--line:#5f8a6c;--text:#fff;--soft:#cfe5d5;--go:#8df0a8;--warn:#ffd866;--bad:#ffb4a8;background:var(--back);color:var(--text);color-scheme:dark}
-.field .shell{background:var(--back);box-shadow:none}
-.field header{background:var(--back);border-color:var(--line)}
-.field .brand{color:var(--text)}
-.field .status{background:#0f4a24;color:#fff;box-shadow:none;font-size:14px}
-@media(max-width:350px){.field .status{font-size:12px;padding:7px 9px}}
-.field .status.off,.field .off-note{background:#4a2c00;color:#fff;box-shadow:none}
+/* Stronger colors, light theme */
+:root.field{
+  --soft:#36443b;--faint:#36443b;--fill:#0e6141;--fill-hover:#0b5134;--link:#0b5134;
+  --line:rgba(18,32,26,.3);--line-strong:rgba(18,32,26,.5);--warn-text:#4a3300;--warn-line:#b8901f;--rec:#8e1212;
+}
+/* Stronger colors, dark theme */
+@media (prefers-color-scheme:dark){
+  :root.field:not([data-theme=light]){
+    --soft:#d3e0d9;--faint:#d3e0d9;--fill:#3fcf9d;--fill-hover:#5fe0b2;--link:#5fe0b2;
+    --line:rgba(255,255,255,.3);--line-strong:rgba(255,255,255,.5);--rec:#8e1212;--warn-text:#f0c46a;--warn-line:#b8901f;
+  }
+}
+:root.field[data-theme=dark]{
+  --soft:#d3e0d9;--faint:#d3e0d9;--fill:#3fcf9d;--fill-hover:#5fe0b2;--link:#5fe0b2;
+  --line:rgba(255,255,255,.3);--line-strong:rgba(255,255,255,.5);--rec:#8e1212;--warn-text:#f0c46a;--warn-line:#b8901f;
+}
+
+/* No photo behind text */
+.field .screen,.field .home{background:var(--bg)}
+.field footer,.field .logo{display:none}
+
+/* Header: solid, so its text keeps its contrast */
+.field header{background:var(--card);-webkit-backdrop-filter:none;backdrop-filter:none}
+.field .toggle{width:64px;height:64px;border-width:2px}
+.field .toggle .icon{width:30px;height:30px}
+.field .brand-name{font-size:20px}
+.field .status{font-size:13px}
 .field .off-note{font-size:16px}
-.field footer{display:none}
 
 /* Text */
-.field .muted,.field .fine,.field .record small,.field .complete p,.field .ml small{color:var(--soft);font-size:16px}
+.field .muted,.field .fine,.field .record small,.field .complete p,.field .ml small{font-size:16px}
 .field .record p,.field .backup,.field .notice,.field .gps-out,.field .rec-out{font-size:17px}
-.field .problem,.field .ml .problem.problem{color:var(--bad)}
-.field .notice,.field .backup,.field .complete,.field .tools,.field .record,.field .gps-out,.field .rec-out,.field .clip{background:var(--card);border-color:var(--line);color:var(--text)}
-.field .backup.warn{border-color:var(--warn)}
-.field .complete-line{color:var(--text);font-size:17px}
-.field .tag{background:#274534;color:#fff;font-size:15px}
-.field .tag.warn{background:var(--warn);color:#1c1400}
-.field .check{background:var(--go);color:#05230f}
+.field .tag{font-size:15px}
 
-/* Buttons */
+/* Buttons: nothing smaller than 64 px, nothing see-through */
 .field button,.field a:not(.thumb),.field summary{min-height:64px;min-width:64px;font-size:18px}
-.field button:focus-visible,.field a:focus-visible,.field summary:focus-visible{outline:4px solid var(--warn);outline-offset:2px}
-.field .btn,.field .card-btn,.field .choice,.field .menu-btn,.field .tool,.field .gps-mini,.field .linkish,.field .rm-a{background:var(--card);border:2px solid var(--line);color:var(--text);box-shadow:none}
-.field .primary,.field .card-btn.strong,.field .quick-btn{background:var(--go);border-color:var(--go);color:#05230f}
-.field .quick-btn .ml small{color:#05230f}
-.field .danger,.field .card-btn.del-one,.field .rm-a{border-color:var(--bad);color:var(--bad)}
-.field .back,.field .gps-out a,.field .gps-line a{color:var(--go)}
-.field .back{padding:0 12px 0 0;text-align:left}
-.field .missing-btn,.field .draft-btn{background:var(--card);border:2px solid var(--warn);color:var(--warn)}
-.field .draft-btn small{color:var(--warn)}
-.field .linkish{width:100%;border-radius:12px;text-decoration:none}
-.field .recording{background:#8e1212;border-color:#fff;color:#fff}
-.field .recording .ml small{color:#fff}
-.field button:disabled{background:#0c1711;border-style:dashed;color:var(--soft)}
+.field button:disabled{opacity:1;background:var(--card);border:2px dashed var(--line-strong);color:var(--soft)}
 .field button:disabled small{color:var(--soft)}
-.field .card-btns,.field .missing{gap:12px}
-.field .switch{background:#274534;color:#fff}
-.field .switch.on{background:var(--go);color:#05230f}
+.field .quick-btn .ml small{opacity:1}
+.field .btn,.field .card-btn,.field .choice,.field .menu-btn,.field .tool,.field .pick,.field .count button,.field .missing-btn,.field .secondary{border-width:2px}
+.field .menu-btn,.field .card,.field .tools,.field .record,.field .tile,.field .bars,.field .choice{box-shadow:none;border:2px solid var(--line)}
+.field .btn{min-height:64px}
+.field .back{padding:0 12px 0 0}
+.field .linkish{width:100%;border-radius:12px;text-decoration:none;border:2px solid var(--line)}
+.field .card-btns,.field .missing,.field .picks{gap:12px}
 
 /* Home */
-.field .home{min-height:0;padding:12px 14px 24px;background:none}
-.field .menu{margin-top:0;gap:12px}
-.field .menu-btn{min-height:88px;padding:10px 16px;font-size:22px;-webkit-backdrop-filter:none;backdrop-filter:none}
-.field .chev{color:inherit}
+.field .home{padding:12px 14px 24px}
+.field .menu{gap:12px}
+.field .menu-btn{min-height:88px;padding:10px 16px;font-size:21px}
+.field .mi{width:52px;height:52px}.field .mi .icon{width:30px;height:30px}
 
-/* Form: the fields under each other, without the artwork */
-.field .j-head,.field .j-side,.field .j-art,.field .j-foot,.field .j-label img,.field .j-notes-label img{display:none}
-.field .form-title{position:static;width:auto;height:auto;clip:auto;white-space:normal;margin:0;padding:14px 12px 4px}
-.field .journal{background:none;border:0;box-shadow:none;color:var(--text);margin:0}
-.field .journal .j-body{padding:6px 4px 16px}
-.field .journal .j-main,.field .journal .j-row,.field .journal .j-notes,.field .journal .j-notes-wrap{display:block;background:none;border:0;padding:0;overflow:visible}
-.field .journal .j-fields{gap:16px}
-.field .journal .j-notes{margin-top:16px}
-.field .journal .j-label,.field .journal .j-notes-label{display:block;position:static;background:none;border:0;border-radius:0;padding:0 0 6px;font-size:18px;color:var(--text)}
-.field .journal .j-input input,.field .journal .j-notes textarea{min-height:64px;background:var(--card);border:2px solid var(--line);border-radius:12px;color:var(--text);font-size:18px;line-height:1.5;padding:12px 14px}
-.field .journal .j-notes textarea{min-height:160px}
-.field .journal .j-input:has(.gps-mini) input{padding-right:80px}
-.field .journal .j-input input:focus,.field .journal .j-notes textarea:focus{outline:4px solid var(--warn)}
-.field .journal .j-notes:focus-within{outline:none}
-.field .journal .invalid .j-input input{border-color:var(--bad);outline:4px solid var(--bad)}
-.field ::placeholder{color:var(--soft);opacity:1}
-.field .gps-mini{width:64px;height:64px;right:0;border-radius:0 12px 12px 0;font-size:24px}
-.field .tools h3 small{background:#274534;color:#fff;font-size:14px}
-.field .rec-dot{background:var(--bad)}
-
-.field .picks{gap:12px}
-.field .pick{background:var(--card);border:2px solid var(--line);color:var(--text)}
-.field .pick[aria-pressed=true]{background:var(--go);border-color:var(--go);color:#05230f}
-.field .count{flex-wrap:wrap;gap:12px;margin-top:16px}
-.field .count label{flex:1 0 100%;font-size:18px;color:var(--text)}
-.field .count button{width:72px;height:64px;background:var(--card);border-color:var(--line);color:var(--text);font-size:28px}
-.field .count button:disabled{opacity:1;background:#0c1711;border-style:dashed;color:var(--soft)}
-.field .count input{width:100px;height:64px;background:var(--card);border-color:var(--line);color:var(--text);font-size:22px}
+/* Form */
+.field .form-title{font-size:24px}
+.field .j-fields{gap:18px}
+.field .j-label{font-size:17px;color:var(--text)}
+.field .j-label .icon{width:22px;height:22px}
+.field .j-input input,.field .j-notes textarea,.field input,.field textarea{min-height:64px;border:2px solid var(--line-strong);font-size:18px;padding:12px 14px}
+.field .j-notes textarea{min-height:160px}
+.field input:focus,.field textarea:focus{outline:4px solid var(--fill)}
+.field .j-row.invalid .j-input input{border-color:var(--bad);outline:4px solid var(--bad)}
+.field .gps-mini{width:64px;height:64px;right:0}
+.field .j-input:has(.gps-mini) input{padding-right:72px}
+.field .pick{font-size:17px;padding:10px 18px}
+.field .count{flex-wrap:wrap;gap:12px}
+.field .count label{flex:1 0 100%;font-size:18px}
+.field .count button{width:72px;height:64px;font-size:28px}
+.field .count input{width:100px;height:64px;font-size:22px}
+.field .tool{min-height:88px;font-size:17px}
+.field .tool .icon{width:32px;height:32px}
+.field .tools h3{font-size:18px}.field .tools h3 small{font-size:14px}
 
 /* Dashboard */
-.field .tile,.field .bars{background:var(--card);border:2px solid var(--line);color:var(--text)}
-.field .tile span{color:var(--soft);font-size:16px}
-.field .bar-row{font-size:18px;color:var(--text)}
-.field .bar{height:14px;background:var(--go)}
+.field .tile span{font-size:16px}
+.field .bar-row{font-size:18px}
+.field .bar{height:14px}
 
 /* Photos and voice notes */
 .field .photo-list{grid-template-columns:repeat(auto-fill,minmax(130px,1fr))}
