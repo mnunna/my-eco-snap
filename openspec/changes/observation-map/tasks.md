@@ -6,5 +6,5 @@
 - [x] 2.3 Add Show map to Saved Records and the Dashboard; verify that a category shows only its own pins
 - [x] 3.1 Check size, overlap and contrast in both modes and themes
 - [x] 3.2 Run all earlier tests in Chromium and WebKit
-- [ ] 3.3 On the Netlify preview page: see the real background, zoom, open a record
+- [x] 3.3 On the Netlify preview page: see the real background, zoom, open a record
 - [ ] 3.4 On a real iPhone and a real Android phone: drag and pinch the map, scroll the page past it, then repeat in airplane mode
