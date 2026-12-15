@@ -17,7 +17,7 @@ test.beforeEach(async ({ phone, site }) => {
   await page.goto(site.url);
 });
 const button = name => page.getByRole('button', { name, exact: typeof name === 'string' });
-const fieldSwitch = () => page.getByRole('switch', { name: /Field Mode/ });
+const fieldSwitch = () => page.getByRole('switch', { name: 'Glove mode' });
 const fieldOn = async () => { await fieldSwitch().click(); await expect(button(/Quick Photo/)).toBeVisible(); };
 const gps = result => page.evaluate(r => window.gps[r](), result);
 const waiting = () => page.getByRole('button', { name: /needs? details/ });

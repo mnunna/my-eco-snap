@@ -1,8 +1,10 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
+import Icon from './components/Icon.jsx';
 import { useOfflineCopy } from './components/useOfflineCopy.js';
 import { useOnline } from './components/useOnline.js';
 import { useScreens } from './components/useScreens.js';
 import { isFieldMode, setFieldMode } from './lib/fieldMode.js';
+import { colorStatusBar, currentTheme, setTheme } from './lib/theme.js';
 import FieldHome from './screens/FieldHome.jsx';
 import Home from './screens/Home.jsx';
 import ChooseTemplate from './screens/ChooseTemplate.jsx';
@@ -20,22 +22,31 @@ export default function App() {
   const [field, setField] = useState(isFieldMode);
   const switchField = () => { setFieldMode(!field); setField(!field); window.scrollTo(0, 0); };
   const HomeScreen = field ? FieldHome : Home;
+  const [theme, setThemeState] = useState(currentTheme);
+  const switchTheme = () => { const next = theme === 'dark' ? 'light' : 'dark'; setTheme(next); setThemeState(next); };
+  useEffect(colorStatusBar, []);
+  const status = !online ? 'Offline' : copy.state === 'ready' ? '✓ Ready for offline' : 'Online';
 
   return (
     <div className={'shell' + (screen === 'home' ? ' on-home' : '')}>
       <header>
         <div className="brand">
-          <span className="logo" aria-hidden="true">
-            <svg viewBox="0 0 32 32">
-              <circle cx="16" cy="16" r="15" fill="#fff" stroke="#2e7d32" strokeWidth="2" />
-              <path d="M8 23C9 13 15 8 25 8c-1 10-7 15-16 15 4-2 8-6 11-11-5 5-9 8-12 11" fill="#2e7d32" />
-            </svg>
+          <span className="logo"><Icon name="leaf" /></span>
+          <span className="brand-text">
+            <span className="brand-name">EcoSnap</span>
+            <span className={'status' + (!online ? ' off' : copy.state === 'ready' ? ' ready' : '')} aria-live="polite">{status}</span>
           </span>
-          <span>EcoSnap</span>
         </div>
-        <span className={'status' + (!online ? ' off' : copy.state === 'ready' ? ' ready' : '')} aria-live="polite">
-          {!online ? 'OFFLINE' : copy.state === 'ready' ? '✓ Ready for offline' : 'ONLINE'}
-        </span>
+        <div className="toggles">
+          <button type="button" role="switch" aria-checked={field} className={'toggle' + (field ? ' on' : '')}
+            aria-label="Glove mode" title={field ? 'Glove mode is on: big buttons' : 'Glove mode: big buttons for gloves and rain'} onClick={switchField}>
+            <Icon name="glove" />
+          </button>
+          <button type="button" className="toggle" onClick={switchTheme}
+            aria-label={theme === 'dark' ? 'Switch to light theme' : 'Switch to dark theme'} title={theme === 'dark' ? 'Switch to light theme' : 'Switch to dark theme'}>
+            <Icon name={theme === 'dark' ? 'moon' : 'sun'} />
+          </button>
+        </div>
       </header>
       <div role="status">
         {!online && copy.state !== 'checking' && (
@@ -45,7 +56,7 @@ export default function App() {
         )}
       </div>
       <main>
-        {screen === 'home' && <HomeScreen online={online} copy={copy} show={show} field={field} switchField={switchField} />}
+        {screen === 'home' && <HomeScreen online={online} copy={copy} show={show} />}
         {screen === 'choose' && <ChooseTemplate recordId={view.recordId} home={home} back={back} show={show} />}
         {screen === 'form' && <ObservationForm type={view.type} recordId={view.recordId} focus={view.focus} online={online} back={back} replace={replace} />}
         {screen === 'captured' && <Captured key={view.recordId} recordId={view.recordId} home={home} show={show} replace={replace} />}
@@ -53,7 +64,7 @@ export default function App() {
         {screen === 'notebook' && <Notebook key={`${view.waiting} ${view.category}`} waiting={view.waiting} category={view.category} online={online} home={home} back={back} show={show} replace={replace} />}
         {screen === 'dashboard' && <Dashboard back={back} show={show} />}
       </main>
-      <footer>EcoSnap • FLL BioGlow student prototype</footer>
+      <footer>EcoSnap · FLL BioGlow student prototype</footer>
     </div>
   );
 }

@@ -1,7 +1,7 @@
 import { mkdirSync } from 'node:fs';
 import { expect, launch, makePhoto, test } from './helpers.js';
 
-// Visits every screen and measures it, in normal mode and in Field Mode.
+// Visits every screen and measures it, in normal mode and in Glove Mode.
 // For screenshots to look at: SCREENSHOTS=some-folder npx playwright test looks
 
 const TYPES = ['plant', 'animal', 'reptile', 'fungi', 'amphibian', 'carbon'];
@@ -19,6 +19,7 @@ function inspect({ minimum, textBoxes, contrast }) {
   }
   controls.forEach((a, i) => controls.slice(i + 1).forEach(b => {
     if (a.contains(b) || b.contains(a)) return;
+    if (a.closest('header') !== b.closest('header')) return; // the header stays on top while the page scrolls under it
     const [p, q] = [a.getBoundingClientRect(), b.getBoundingClientRect()];
     const across = Math.min(p.right, q.right) - Math.max(p.left, q.left);
     const down = Math.min(p.bottom, q.bottom) - Math.max(p.top, q.top);
@@ -69,7 +70,6 @@ function inspect({ minimum, textBoxes, contrast }) {
     compare(el, getComputedStyle(el).color);
     if (el.placeholder) compare(el, getComputedStyle(el, '::placeholder').color);
   }
-  for (const img of document.querySelectorAll('.j-head, .j-side, .j-art, .j-foot')) if (visible(img)) problems.push('artwork is shown');
   return [...new Set(problems)];
 }
 
@@ -155,7 +155,7 @@ async function tour(page, site, look) {
   await expect(page.getByText('Changes saved!')).toBeVisible();
   await look('saved');
   await button('Back to home').click();
-  if (await button('New Observation').isVisible()) { // not on the home screen of Field Mode
+  if (await button('New Observation').isVisible()) { // not on the home screen of Glove Mode
     await button('New Observation').click();
     await button(/Animal observation/).click();
     await page.locator('#name').fill('Toucan');
@@ -180,22 +180,23 @@ const modes = [
 ];
 
 for (const { mode, ...rules } of modes) {
-  for (const width of [320, 390]) {
-    test(`${mode} mode at ${width} px: every screen can be used`, async ({ phone, site }) => {
+  for (const [width, theme] of [[320, 'light'], [390, 'dark']]) {
+    test(`${mode} mode, ${theme} theme, at ${width} px: every screen can be used`, async ({ phone, site }) => {
       const page = phone.pages()[0] ?? await phone.newPage();
       page.on('dialog', d => d.accept());
       await page.setViewportSize({ width, height: 667 });
+      await page.emulateMedia({ colorScheme: theme });
       await phone.addInitScript(() => {
         navigator.geolocation.getCurrentPosition = (ok, fail) => fail({ code: 1, message: 'denied' });
       });
       await launch(page, site);
-      if (mode === 'field') await page.getByRole('switch', { name: /Field Mode/ }).click();
+      if (mode === 'field') await page.getByRole('switch', { name: 'Glove mode' }).click();
       const all = [];
       const look = async screen => {
         all.push(...(await page.evaluate(inspect, rules)).map(problem => `${screen}: ${problem}`));
         if (!process.env.SCREENSHOTS) return;
         mkdirSync(process.env.SCREENSHOTS, { recursive: true });
-        await page.screenshot({ path: `${process.env.SCREENSHOTS}/${test.info().project.name}-${mode}-${width}-${screen.replace(/\W+/g, '-')}.png`, fullPage: true });
+        await page.screenshot({ path: `${process.env.SCREENSHOTS}/${test.info().project.name}-${mode}-${theme}-${width}-${screen.replace(/\W+/g, '-')}.png`, fullPage: true });
       };
       await tour(page, site, look);
       expect(all).toEqual([]);

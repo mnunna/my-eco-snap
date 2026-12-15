@@ -1,9 +1,9 @@
-import { existsSync } from 'node:fs';
 import { afterEach, expect, test, vi } from 'vitest';
 import { findPosition, gpsLocationText, gpsText } from '../../src/lib/gps.js';
 import { fitWithin } from '../../src/lib/photos.js';
 import { buildRecord, emptyDraft, formatLength, isUnchanged, readCount, recordToDraft, updateRecord } from '../../src/lib/records.js';
-import { artwork, choicesFor, templates } from '../../src/lib/templates.js';
+import { choicesFor, templates } from '../../src/lib/templates.js';
+import { fieldIcon } from '../../src/components/Icon.jsx';
 import { reportVisit } from '../../src/lib/visits.js';
 
 afterEach(() => vi.unstubAllGlobals());
@@ -43,11 +43,9 @@ test('a template can have its own choices for a shared field', () => {
   expect(choicesFor('fungi', 'Growing on')).toContain('Dead wood');
 });
 
-test('every template has all its artwork', () => {
-  for (const type of Object.keys(templates)) {
-    for (const file of ['head.jpg', 'art.png', 'i0.png', 'i1.png', 'i2.png', 'i3.png', 'i4.png', 'i5.png']) {
-      expect(existsSync('public' + artwork(type, file)), artwork(type, file)).toBe(true);
-    }
+test('every question of every template has its own icon', () => {
+  for (const template of Object.values(templates)) {
+    for (const field of template.details) expect(fieldIcon(field), field).not.toBe('dot');
   }
 });
 

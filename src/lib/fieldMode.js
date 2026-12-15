@@ -1,5 +1,5 @@
-// Field Mode: larger controls on a dark screen, for gloves, wet hands and low light.
-// It is the class "field" on the page. Its looks are in field.css.
+// Glove Mode: larger controls and stronger contrast, for gloves, wet hands and rain.
+// It works with both themes. It is the class "field" on the page (its older name). Its looks are in field.css.
 // index.html turns it on again when the app opens.
 const page = () => document.documentElement.classList;
 
