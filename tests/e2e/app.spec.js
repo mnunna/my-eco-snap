@@ -133,7 +133,7 @@ test('GPS is attached and fills an empty location', async () => {
 test('refused GPS is explained and saving still works', async () => {
   await page.evaluate(() => { navigator.geolocation.getCurrentPosition = (ok, fail) => fail({ code: 1, message: 'denied' }); });
   await openTemplate(page, 'Reptile');
-  await page.getByRole('button', { name: 'Use GPS location' }).click();
+  await page.getByRole('button', { name: 'GPS', exact: true }).click();
   await expect(page.locator('.gps-out')).toContainText('Location permission denied');
   await page.locator('#name').fill('Iguana');
   await save();

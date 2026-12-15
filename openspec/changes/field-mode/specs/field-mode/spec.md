@@ -49,13 +49,9 @@ In Field Mode, the app SHALL show light text on a dark background, with a contra
 - **WHEN** the user opens the notebook in Field Mode
 - **THEN** all text, including tags, warnings and the completeness line, has a contrast of at least 7 to 1
 
-### Requirement: Field Mode home screen
-In Field Mode, the home screen SHALL show four actions first: Quick Photo, Voice Note, Location and Saved Records. Below them it SHALL show only unfinished drafts, observations that need details, the offline button while it is needed, and the switch.
+### Requirement: Same home screen in both modes
+The home screen SHALL offer the same options, in the same order, whether Field Mode is on or off. Field Mode SHALL change only their size and contrast.
 
-#### Scenario: Four actions on one screen
-- **WHEN** the user opens the home screen in Field Mode on a 375 by 667 px screen
-- **THEN** all four actions are visible without scrolling
-
-#### Scenario: Work is waiting
-- **WHEN** there is an unfinished draft
-- **THEN** it is listed below the four actions and can be continued
+#### Scenario: Switching modes
+- **WHEN** the user turns Field Mode on or off on the home screen
+- **THEN** the same options are shown in the same order

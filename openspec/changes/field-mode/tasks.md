@@ -16,11 +16,12 @@
 - [x] 3.2 Add Voice Note first; verify Stop, leaving while recording, a refused microphone, a full device, and that the other captures are disabled while recording
 - [x] 3.3 Add Location first; verify found, refused, moving on while waiting, a position that arrives during a recording, and that nothing is stored without a position
 - [x] 3.4 Show the right title after a photo or voice note, and the right icon in the notebook; verify a backup round trip of an observation without a photo
+- [x] 3.5 Replace the four-action home screen, Voice Note first and Location first (3.1 to 3.3) with the normal home screen; verify both modes show the same options
 
 ## 4. Whole-app checks
 
 - [x] 4.1 Run the V1 upgrade test and all earlier tests in Chromium and WebKit
-- [ ] 4.2 On a real iPhone and a real Android phone, in airplane mode: turn on Field Mode, use all four actions, reopen the app, and fill in the details of one observation
+- [ ] 4.2 On a real iPhone and a real Android phone, in airplane mode: turn on Field Mode, take a Quick Capture, reopen the app, and fill in the details of one observation
 - [ ] 4.3 With gloves on, time the same task in normal mode and Field Mode, and write the real numbers in `docs/story.md`
 
 ## Workflow follow-up

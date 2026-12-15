@@ -155,15 +155,13 @@ async function tour(page, site, look) {
   await expect(page.getByText('Changes saved!')).toBeVisible();
   await look('saved');
   await button('Back to home').click();
-  if (await button('New Observation').isVisible()) { // not on the home screen of Glove Mode
-    await button('New Observation').click();
-    await button(/Animal observation/).click();
-    await page.locator('#name').fill('Toucan');
-    await button('✓ Save observation').click();
-    await expect(page.getByText('No position.')).toBeVisible();
-    await look('saved, new');
-    await button('Back to home').click();
-  }
+  await button('New Observation').click();
+  await button(/Animal observation/).click();
+  await page.locator('#name').fill('Toucan');
+  await button('✓ Save observation').click();
+  await expect(page.getByText('No position.')).toBeVisible();
+  await look('saved, new');
+  await button('Back to home').click();
   await page.locator('.quick-input').setInputFiles({ name: 'p.jpg', mimeType: 'image/jpeg', buffer: await makePhoto(page, 300, 200) });
   await expect(page.getByText('Photo saved!')).toBeVisible();
   await expect(page.getByText('No position.')).toBeVisible();

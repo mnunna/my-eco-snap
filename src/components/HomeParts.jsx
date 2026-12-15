@@ -6,7 +6,7 @@ import { needsDetails } from '../lib/records.js';
 import { templates } from '../lib/templates.js';
 import { useRecordsChanged } from './useRecordsChanged.js';
 
-// Parts that the normal home screen and the Glove Mode home screen share.
+// Parts of the home screen.
 
 // Unfinished work: quick captures that need details, and drafts.
 export function Reminders({ show }) {
