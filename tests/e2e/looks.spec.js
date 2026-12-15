@@ -1,5 +1,5 @@
 import { mkdirSync } from 'node:fs';
-import { expect, launch, makePhoto, test } from './helpers.js';
+import { expect, fakeMapImages, launch, makePhoto, test } from './helpers.js';
 
 // Visits every screen and measures it, in normal mode and in Glove Mode.
 // For screenshots to look at: SCREENSHOTS=some-folder npx playwright test looks
@@ -110,6 +110,17 @@ async function tour(page, site, look) {
   await button('Load sample data').click();
   await expect(page.getByText('Sample data is loaded')).toBeVisible();
   await look('dashboard with sample data');
+  await button(/Show map/).click();
+  await expect(page.locator('.pin')).toHaveCount(TYPES.length + 12);
+  await page.locator('.pin').last().click();
+  await expect(page.locator('.map-pick')).toBeVisible();
+  await page.waitForTimeout(400); // the zoom has ended
+  expect(await page.locator('.leaflet-control-scale-line').evaluate(el => el.scrollWidth - el.clientWidth)).toBeLessThanOrEqual(1); // its text fits
+  await look('map');
+  await button(/Map background/).click();
+  await look('map without background');
+  await button(/Map background/).click();
+  await button(/Hide map/).click();
   await button('← Back').click();
   await expect(page.locator('.record')).toHaveCount(TYPES.length + 1 + 14);
   await look('notebook with sample data');
@@ -187,6 +198,7 @@ for (const { mode, ...rules } of modes) {
       await phone.addInitScript(() => {
         navigator.geolocation.getCurrentPosition = (ok, fail) => fail({ code: 1, message: 'denied' });
       });
+      await fakeMapImages(phone, site);
       await launch(page, site);
       if (mode === 'field') await page.getByRole('switch', { name: 'Glove mode' }).click();
       const all = [];

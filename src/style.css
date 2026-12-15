@@ -237,3 +237,28 @@ button.tile,button.bar-row{cursor:pointer}
 .bar-row{display:block;width:100%;min-height:44px;border:0;background:none;padding:6px 0;font:inherit;font-size:15px;text-align:left;color:inherit}
 .bar-text{display:flex;justify-content:space-between;gap:8px}
 .bar{display:block;height:10px;margin-top:5px;border-radius:0 5px 5px 0;background:var(--fill)}
+
+/* ---------- Map ---------- */
+.map-section{border:1px solid var(--line);border-radius:var(--radius);background:var(--card);box-shadow:var(--shadow);padding:12px;margin:14px 0}
+/* Never as tall as the screen, so the page can be dragged past it. "isolate" keeps it under the header. */
+.map-frame{isolation:isolate;height:min(55vh,420px);border:1px solid var(--line-strong);border-radius:12px;background:var(--input);font:inherit}
+.map-frame[hidden]{display:none}
+.grid-tile{background:repeating-linear-gradient(90deg,var(--line) 0 1px,transparent 1px 64px),repeating-linear-gradient(var(--line) 0 1px,transparent 1px 64px)}
+.map-frame .leaflet-bar a{display:grid;place-items:center;width:44px;height:44px;background:var(--card);color:var(--text);border-color:var(--line-strong);font-size:24px;line-height:1}
+.map-frame .leaflet-bar a.leaflet-disabled{color:var(--faint)}
+.map-frame .leaflet-control-scale-line{background:var(--card);color:var(--text);border-color:var(--text);text-shadow:none;font-size:12px}
+.map-frame .leaflet-control-attribution{background:none;padding:0}
+.map-frame .leaflet-control-attribution a{display:flex;align-items:flex-end;min-height:44px}
+.map-frame .leaflet-control-attribution span{padding:2px 6px;background:var(--card);color:var(--link);font-size:11px}
+.pin{--size:40px;width:var(--size);height:var(--size);margin:calc(var(--size)/-2) 0 0 calc(var(--size)/-2)}
+.pin span{display:grid;place-items:center;width:100%;height:100%;border:4px solid;border-radius:50%;background:#fff;box-shadow:0 1px 5px rgba(0,0,0,.45);font-size:calc(var(--size)*.45);line-height:1}
+.pin.weak span,.map-legend .weak{border-style:dashed}
+.pin.picked span{transform:scale(1.2)}
+.pin:focus-visible{outline:3px solid var(--text);outline-offset:2px;border-radius:50%}
+.map-pick{margin-top:12px;padding:12px;border:1px solid var(--line-strong);border-radius:12px;background:var(--input);overflow-wrap:anywhere}
+.map-pick small{display:block;margin-top:3px;color:var(--soft);font-size:13px}
+.map-legend{display:flex;flex-wrap:wrap;gap:6px 14px;margin:12px 0 0;padding:0;list-style:none;font-size:13px;color:var(--soft)}
+.map-legend li{display:flex;align-items:center;gap:5px}
+.map-legend i{width:14px;height:14px;border:3px solid var(--soft);border-radius:50%}
+.record{scroll-margin-top:90px}
+.record:focus{outline:3px solid var(--fill);outline-offset:2px}

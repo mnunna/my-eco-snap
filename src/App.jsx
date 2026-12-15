@@ -59,7 +59,7 @@ export default function App() {
         {screen === 'form' && <ObservationForm type={view.type} recordId={view.recordId} focus={view.focus} online={online} back={back} replace={replace} />}
         {screen === 'captured' && <Captured key={view.recordId} recordId={view.recordId} home={home} show={show} replace={replace} />}
         {screen === 'saved' && <Saved edited={view.edited} recordId={view.recordId} home={home} show={show} />}
-        {screen === 'notebook' && <Notebook key={`${view.waiting} ${view.category}`} waiting={view.waiting} category={view.category} online={online} home={home} back={back} show={show} replace={replace} />}
+        {screen === 'notebook' && <Notebook key={`${view.waiting} ${view.category}`} at={view.at} waiting={view.waiting} category={view.category} online={online} home={home} back={back} show={show} replace={replace} />}
         {screen === 'dashboard' && <Dashboard back={back} show={show} />}
       </main>
       <footer>EcoSnap · FLL BioGlow student prototype</footer>

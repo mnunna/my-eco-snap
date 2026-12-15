@@ -14,7 +14,7 @@ const TYPES = {
 // A small stand-in for Netlify: serves a folder, "/share" finds share.html, and /api/visit is counted.
 // The folder can be swapped, to act out publishing a new version at the same address.
 async function startSite(folder) {
-  const site = { folder, visits: [], stalled: false };
+  const site = { folder, visits: [], mapImages: [], mapBroken: false, stalled: false };
   const held = [];
   function answer(req, res) {
     if (site.stalled) { held.push([req, res]); return; } // one bar of signal: connected, but no answer comes
@@ -23,6 +23,12 @@ async function startSite(folder) {
       let body = '';
       req.on('data', part => { body += part; });
       req.on('end', () => { site.visits.push(JSON.parse(body)); res.writeHead(204).end(); });
+      return;
+    }
+    if (path.startsWith('/map-images/')) {
+      site.mapImages.push(path);
+      if (site.mapBroken) res.writeHead(503).end();
+      else res.writeHead(200, { 'Content-Type': 'image/svg+xml' }).end('<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256"><rect width="256" height="256" fill="#cfe3c4" stroke="#8aa"/></svg>');
       return;
     }
     const wanted = join(site.folder, normalize(path === '/' ? '/index.html' : path));
@@ -92,6 +98,18 @@ export const offlineReady = page => page.evaluate(async () => {
   await navigator.serviceWorker.ready;
   while (!navigator.serviceWorker.controller) await new Promise(r => setTimeout(r, 50));
 });
+// Stands in for OpenStreetMap, whose rules forbid automated browsing. Returns the addresses that were asked for.
+// Safari does not let a test answer requests once a service worker runs, so the page is sent to our own server.
+// Call this before the app is opened. It is 127.0.0.1 and not localhost, so that for the app it is still another website.
+export async function fakeMapImages(phone, site) {
+  await phone.addInitScript(to => {
+    const { get, set } = Object.getOwnPropertyDescriptor(HTMLImageElement.prototype, 'src');
+    Object.defineProperty(HTMLImageElement.prototype, 'src', {
+      get, set(url) { set.call(this, String(url).replace('https://tile.openstreetmap.org/', to)); },
+    });
+  }, site.url.replace('localhost', '127.0.0.1') + '/map-images/');
+  return site.mapImages;
+}
 // Opens the app fresh, as from its icon. (Reloading would return to the last screen.)
 export async function launch(page, site) {
   await page.goto('about:blank');
