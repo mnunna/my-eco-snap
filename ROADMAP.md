@@ -59,7 +59,7 @@ Each person uses their own phone, with both iPhone and Android covered:
 | Item | Proposal | Effort |
 |---|---|---|
 | Fix what the team review and outside testers found | Feedback log in [docs/story.md](docs/story.md) | First priority |
-| Observation map that still shows pins offline | [observation-map](openspec/changes/observation-map/proposal.md) | Medium |
+| Observation map inside Saved Records and the Dashboard: online background, pins on a grid offline | [observation-map](openspec/changes/observation-map/proposal.md) | Medium |
 | Species name suggestions, offline | [species-suggestions](openspec/changes/species-suggestions/proposal.md) | Medium |
 | Compare V1 and V2 with three to five people | Table in [docs/story.md](docs/story.md) | Low |
 
