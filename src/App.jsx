@@ -5,7 +5,6 @@ import { useOnline } from './components/useOnline.js';
 import { useScreens } from './components/useScreens.js';
 import { isFieldMode, setFieldMode } from './lib/fieldMode.js';
 import { colorStatusBar, currentTheme, setTheme } from './lib/theme.js';
-import FieldHome from './screens/FieldHome.jsx';
 import Home from './screens/Home.jsx';
 import ChooseTemplate from './screens/ChooseTemplate.jsx';
 import ObservationForm from './screens/ObservationForm.jsx';
@@ -21,7 +20,6 @@ export default function App() {
   const copy = useOfflineCopy(screen);
   const [field, setField] = useState(isFieldMode);
   const switchField = () => { setFieldMode(!field); setField(!field); window.scrollTo(0, 0); };
-  const HomeScreen = field ? FieldHome : Home;
   const [theme, setThemeState] = useState(currentTheme);
   const switchTheme = () => { const next = theme === 'dark' ? 'light' : 'dark'; setTheme(next); setThemeState(next); };
   useEffect(colorStatusBar, []);
@@ -56,7 +54,7 @@ export default function App() {
         )}
       </div>
       <main>
-        {screen === 'home' && <HomeScreen online={online} copy={copy} show={show} />}
+        {screen === 'home' && <Home online={online} copy={copy} show={show} />}
         {screen === 'choose' && <ChooseTemplate recordId={view.recordId} home={home} back={back} show={show} />}
         {screen === 'form' && <ObservationForm type={view.type} recordId={view.recordId} focus={view.focus} online={online} back={back} replace={replace} />}
         {screen === 'captured' && <Captured key={view.recordId} recordId={view.recordId} home={home} show={show} replace={replace} />}

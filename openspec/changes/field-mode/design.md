@@ -20,19 +20,10 @@ Field Mode adds the class `field` to the `<html>` element. `src/field.css` holds
 ### 2. Remembered in localStorage
 A short script in `index.html` reads it before anything is drawn, so the light screen does not flash. IndexedDB is too slow for that. Reading and writing are wrapped, because a browser may refuse. It is a setting, not data, so it is not in backups.
 
-### 3. A separate home screen component
-`FieldHome` has the four actions. The reminders (drafts and waiting observations), the offline button and the switch are shared with the normal home screen.
+### 3. One home screen for both modes
+`Home` is used in both modes, so the options never change with the switch. An earlier version had a separate `FieldHome` with Voice Note and Location buttons. Voice notes and positions are still added on the screen after a photo, and in the form.
 
-### 4. Each action starts its own observation
-Voice Note and Location never attach to the latest observation: the app cannot know whether they belong together, and a wrong guess would corrupt data unnoticed. To add a voice note to a photo, use the button on the screen shown after the photo.
-
-### 5. Location saves only when a position is found
-Saving first, as Quick Photo does, would leave an empty observation when GPS fails or a glove touches the button. A photo or voice note is worth keeping without a position; a missing position alone is not.
-
-### 6. A confirmation screen only right after a tap
-A voice note opens the same screen as a photo, with its own title. Location confirms on its button instead: the position can arrive 30 seconds later, and changing screens then could close the camera or cut off a voice note. All three store the same kind of record, and the notebook icon shows what it started from.
-
-### 7. Sizes and contrast are tested, not judged by eye
+### 4. Sizes and contrast are tested, not judged by eye
 A browser test visits each screen in both modes and measures every visible button. In Field Mode it also calculates the contrast of all visible text. A new small button then fails the test.
 
 ## Risks / Trade-offs

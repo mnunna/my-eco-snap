@@ -158,7 +158,6 @@ function Form({ type, record, focus, online, back, replace }) {
           <Row icon="pin" label={locationLabel(type)} id="loc">
             <input id="loc" maxLength={160} autoComplete="off" value={draft.location}
               onChange={e => update({ location: e.target.value })} />
-            <button type="button" className="gps-mini" title="Use GPS location" aria-label="Use GPS location" onClick={addGps}><Icon name="target" /></button>
           </Row>
           {template.details.map((field, i) => {
             const options = choicesFor(type, field);
@@ -175,16 +174,16 @@ function Form({ type, record, focus, online, back, replace }) {
           })}
           {hasCount(type) && <Count value={draft.count} onChange={count => update({ count })} />}
         </div>
-        <div className="card j-notes">
-          <label htmlFor="notes" className="j-label"><Icon name="notes" /><span>Field notes</span></label>
-          <textarea id="notes" rows="6" maxLength={4000} placeholder="What did you observe?" value={draft.notes}
-            onChange={e => update({ notes: e.target.value })} />
-        </div>
         <FieldTools draft={draft} voice={voice} gpsMessage={gpsMessage} online={online}
           onPhotos={addPhotos} onGps={addGps}
           onRemoveGps={() => update({ gps: null, gpsRemoved: true })}
           onRemovePhoto={photo => update(old => ({ photos: old.photos.filter(p => p !== photo) }))}
           onRemoveClip={clip => update(old => ({ audio: old.audio.filter(c => c !== clip) }))} />
+        <div className="card j-notes">
+          <label htmlFor="notes" className="j-label"><Icon name="notes" /><span>Field notes</span></label>
+          <textarea id="notes" rows="6" maxLength={4000} placeholder="What did you observe?" value={draft.notes}
+            onChange={e => update({ notes: e.target.value })} />
+        </div>
         <FormCompleteness score={completeness(type, draft)} onPick={goTo} />
         <button className="btn primary" type="submit">{record ? '✓ Save changes' : '✓ Save observation'}</button>
         {unsaved && <button className="btn secondary" type="button" disabled={voice.recording} onClick={startOver}>{record ? 'Discard changes' : 'Start over'}</button>}
