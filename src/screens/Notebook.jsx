@@ -1,5 +1,6 @@
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import BackupCard from '../components/BackupCard.jsx';
+import { ShowMap } from '../components/ObservationMap.jsx';
 import RecordCard from '../components/RecordCard.jsx';
 import SampleData from '../components/SampleData.jsx';
 import { useRecordsChanged } from '../components/useRecordsChanged.js';
@@ -11,8 +12,15 @@ import { categories, categoryOf } from '../lib/summary.js';
 
 const editKey = record => draftKey(record.type, record.id);
 
-// With `waiting`, shows only the observations that need details. With `category`, only that category.
-export default function Notebook({ waiting, category, online, home, back, show, replace }) {
+// Goes to one observation in the list.
+function goTo(id) {
+  const card = document.getElementById('record-' + id);
+  card?.focus({ preventScroll: true });
+  card?.scrollIntoView();
+}
+
+// With `at`, starts at that observation. With `waiting`, shows only the observations that need details. With `category`, only that category.
+export default function Notebook({ at, waiting, category, online, home, back, show, replace }) {
   const [records, setRecords] = useState(null); // null until loaded
   const [unsafe, setUnsafe] = useState(new Set()); // IDs not in a backup
   const [drafts, setDrafts] = useState(new Map()); // draft key to template
@@ -34,6 +42,8 @@ export default function Notebook({ waiting, category, online, home, back, show, 
     }
   }
   useRecordsChanged(load);
+  const loaded = records !== null;
+  useEffect(() => { if (loaded && at) goTo(at); }, [loaded, at]);
 
   async function remove(action, removed) {
     try {
@@ -64,6 +74,7 @@ export default function Notebook({ waiting, category, online, home, back, show, 
       <p className="muted">{waiting ? 'Choose a template and fill in what you remember' : 'Saved observations on this device'}</p>
       {filtered && <button className="card-btn" onClick={() => replace('notebook')}>Show all observations</button>}
       {!filtered && records?.length > 0 && <button className="card-btn" onClick={() => show('dashboard')}>📊 Dashboard</button>}
+      {shown?.length > 0 && <> <ShowMap records={shown} onOpen={goTo} /></>}
       {problem && <p>{problem}</p>}
       {samples > 0 && !filtered && <SampleData count={samples} />}
       {records && !filtered && <BackupCard total={records.length} unsafe={unsafe.size} onChange={load} startBackup={startBackup} />}

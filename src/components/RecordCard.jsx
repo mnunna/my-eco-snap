@@ -13,7 +13,7 @@ export default function RecordCard({ record, online, backedUp, hasDraft, onEdit,
   const waiting = needsDetails(record);
   const title = record.species || 'Quick Capture';
   return (
-    <article className="record">
+    <article className="record" id={'record-' + record.id} tabIndex={-1}>
       <h3>{template?.icon || (record.type ? '🌿' : captureIcon(record))} {title}</h3>
       <small>{new Date(record.createdAt).toLocaleString()}{record.type && ` · ${template?.name || record.type}`}</small>
       {record.type && record.updatedAt && record.updatedAt !== record.addedAt && <small className="edited">Edited {new Date(record.updatedAt).toLocaleString()}</small>}

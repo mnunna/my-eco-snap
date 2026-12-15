@@ -1,5 +1,3 @@
-> Status: planned (after the December 18 review). Not specced yet. To start, remove this line and run `/opsx:propose observation-map`.
-
 ## Why
 
 V1 stores GPS but only links to an online map, one record at a time. Researchers cannot see where finds cluster.
@@ -19,13 +17,18 @@ V1 stores GPS but only links to an online map, one record at a time. Researchers
 - **No Apple Maps or Google Maps.** A web app cannot show the phone's own map inside its page, and opening another app takes people out of EcoSnap.
 - The "Open map" link on each record stays as it is: online only.
 
+## Capabilities
+
+### New Capabilities
+- `observation-map`: pins for all records with a position, inside Saved Records and the Dashboard.
+
 ## Reuse
 
-Pin, bounds and accuracy logic from BioGlow Discovery, and Leaflet. Its React map screen is adapted and simplified. Leaflet (about 150 KB) is saved with the app, so pins work offline.
+Ideas from BioGlow Discovery: pins over a grid that needs no connection, marking weak GPS, and a background that can be turned off. No code is copied. Leaflet (about 150 KB, BSD license) is saved with the app, so pins work offline.
 
 ## Notes
 
-- Check the map provider's current rules before launch, and credit it on the map.
+- Map images come from OpenStreetMap. Its rules (read December 15, 2026) ask for credit on the map and forbid saving images for offline use.
 - Map providers can see which area is viewed. Offer a "no background" choice.
 - Exact locations of rare species can be sensitive. Do not add public map sharing.
 - The map must not trap scrolling: on a phone, people still need to move past it down the page.

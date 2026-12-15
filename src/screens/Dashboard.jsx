@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { ShowMap } from '../components/ObservationMap.jsx';
 import SampleData from '../components/SampleData.jsx';
 import { useRecordsChanged } from '../components/useRecordsChanged.js';
 import { listRecords } from '../lib/db.js';
@@ -72,6 +73,7 @@ export default function Dashboard({ back, show }) {
           <Tile count={waiting} label={waiting === 1 ? 'needs details' : 'need details'} onClick={waiting ? () => show('notebook', { waiting: true }) : undefined} />
           <Tile count={unsafe} label="not backed up" onClick={unsafe ? () => show('notebook') : undefined} />
         </div>
+        <ShowMap records={records} onOpen={id => show('notebook', { at: id })} />
         <Bars title="By category" open={category => show('notebook', { category })}
           rows={summary.categories.map(({ id, icon, name, count }) => ({ id, label: `${icon} ${name}`, count }))} />
         <Bars title="Latest days with observations"

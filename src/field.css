@@ -88,3 +88,11 @@
 .field .rm::before{width:46px;height:46px;background:#000}
 .field .clip{flex-wrap:wrap;font-size:16px}
 .field .clip audio{height:54px;flex:1 1 180px}
+
+/* Map */
+.field .map-section{box-shadow:none;border:2px solid var(--line)}
+.field .map-frame .leaflet-bar a{width:64px;height:64px;font-size:34px}
+.field .map-frame .leaflet-control-attribution span{font-size:13px}
+.field .map-frame .leaflet-control-scale-line{font-size:15px}
+.field .pin{--size:56px}
+.field .map-legend,.field .map-pick small{font-size:16px}
