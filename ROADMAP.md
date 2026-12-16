@@ -61,6 +61,8 @@ Each person uses their own phone, with both iPhone and Android covered:
 | Fix what the team review and outside testers found | Feedback log in [docs/story.md](docs/story.md) | First priority |
 | Observation map inside Saved Records and the Dashboard: online background, pins on a grid offline | [observation-map](openspec/changes/observation-map/proposal.md) | Medium |
 | Clearer layout: searchable Records with a list and a map, a Back up & export screen, Settings, and a shorter path through the form | [clearer-layout](openspec/changes/clearer-layout/proposal.md) | Medium |
+| One Animal template: choosing the type, such as Reptile or Amphibian, changes the questions | [animal-template](openspec/changes/animal-template/proposal.md) | Medium |
+| Forest Disturbance template, after the Animal template. First to move to a later round if time is short | [forest-disturbance](openspec/changes/forest-disturbance/proposal.md) | Low |
 | Species name suggestions, offline | [species-suggestions](openspec/changes/species-suggestions/proposal.md) | Medium |
 | Compare V1 and V2 with three to five people | Table in [docs/story.md](docs/story.md) | Low |
 
@@ -69,7 +71,7 @@ Each person uses their own phone, with both iPhone and Android covered:
 - **Species reference cards.** Needs licensed photos and an expert to review the facts. Start with about 20 species.
 - **Own artwork for Fungi and Amphibian.** They use the Animal layout, and mostly pictures from the other templates. To replace one, swap the file in `public/img/tpl`.
 - **Sample collection template** (soil, water, leaf). Needs its own spreadsheet, because a sample is not a sighting.
-- **Insect template.** The enhancement list mentions insects, but V1 has no insect form. Needs new artwork.
+- **Insect questions.** Insect is a type in the Animal template. Give it its own questions once an ecologist tells us what to ask.
 - **Survey forms based on published methods**, such as a butterfly transect walk. Twelve exist in an earlier prototype.
 - **Voice to text.** On-device models are a large download; cloud ones need a connection and a key.
 - **Sharing between team phones, cloud backup.** Needs accounts and privacy work.
