@@ -82,6 +82,16 @@ const SAMPLES = [
     details: { 'Disturbance type': 'Storm damage', 'Area affected': 'About a tennis court', Stage: 'Regrowing' },
     notes: 'The fall took smaller trees with it. Seedlings are already growing in the light.',
   },
+  {
+    type: 'animal', species: 'Keel-billed toucan', daysAgo: 3, count: 2, location: 'Ridge trail, marker 5', gps: [9.1556, -79.7361, 14],
+    details: { 'Animal type': 'Bird', Behavior: 'Feeding', Habitat: 'Fruiting tree in the canopy' },
+    notes: 'Both were eating small fruits. Large bill with green, orange and red.',
+  },
+  {
+    type: 'animal', species: 'Small silver stream fish', daysAgo: 2, count: 12, location: 'Stream survey point', gps: [9.1538, -79.7346, 8],
+    details: { 'Animal type': 'Fish', Behavior: 'Moving', Habitat: 'Shallow pool with a sandy bottom' },
+    notes: 'A group, each about 4 cm long. They hid under a root when our shadow crossed the water.',
+  },
 ];
 
 // `files` has the photos and the voice note by file name.

@@ -113,10 +113,10 @@ async function tour(page, site, look) {
   await expect(button('Remove sample data')).toBeVisible();
   await look('settings with sample data');
   await button('← Back').click();
-  await expect(rows).toHaveCount(TYPES.length + 1 + 15);
+  await expect(rows).toHaveCount(TYPES.length + 1 + 17);
   await look('records with sample data');
   await button('Map').click();
-  await expect(page.locator('.pin')).toHaveCount(TYPES.length + 13);
+  await expect(page.locator('.pin')).toHaveCount(TYPES.length + 15);
   await page.locator('.pin').last().click();
   await expect(page.locator('.map-pick')).toBeVisible();
   await page.waitForTimeout(400); // the zoom has ended
