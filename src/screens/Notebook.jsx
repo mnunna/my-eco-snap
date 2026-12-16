@@ -1,14 +1,15 @@
 import { useEffect, useRef, useState } from 'react';
 import BackupCard from '../components/BackupCard.jsx';
+import DraftCard from '../components/DraftCard.jsx';
 import { ShowMap } from '../components/ObservationMap.jsx';
 import RecordCard from '../components/RecordCard.jsx';
 import SampleData from '../components/SampleData.jsx';
 import { useRecordsChanged } from '../components/useRecordsChanged.js';
 import { clearRecords, deleteRecord, listRecords } from '../lib/db.js';
 import { deleteDraft, draftKey, listDrafts, notBackedUp } from '../lib/extras.js';
-import { needsDetails } from '../lib/records.js';
 import { isSample } from '../lib/sample.js';
 import { categories, categoryOf } from '../lib/summary.js';
+import { unfinished } from '../lib/unfinished.js';
 
 const editKey = record => draftKey(record.type, record.id);
 
@@ -19,11 +20,11 @@ function goTo(id) {
   card?.scrollIntoView();
 }
 
-// With `at`, starts at that observation. With `waiting`, shows only the observations that need details. With `category`, only that category.
+// With `at`, starts at that observation. With `waiting`, shows only unfinished work: drafts, and observations that need details or have unsaved changes. With `category`, only that category.
 export default function Notebook({ at, waiting, category, online, home, back, show, replace }) {
   const [records, setRecords] = useState(null); // null until loaded
   const [unsafe, setUnsafe] = useState(new Set()); // IDs not in a backup
-  const [drafts, setDrafts] = useState(new Map()); // draft key to template
+  const [drafts, setDrafts] = useState([]);
   const [clearing, setClearing] = useState(false);
   const [problem, setProblem] = useState('');
   const startBackup = useRef(null);
@@ -33,9 +34,9 @@ export default function Notebook({ at, waiting, category, online, home, back, sh
       const list = await listRecords();
       // If the extras cannot be read, still show the observations.
       const missing = await notBackedUp(list).catch(() => list);
-      const unfinished = await listDrafts().catch(() => []);
+      const kept = await listDrafts().catch(() => []);
       setUnsafe(new Set(missing.map(record => record.id)));
-      setDrafts(new Map(unfinished.map(draft => [draft.key, draft.type])));
+      setDrafts(kept);
       setRecords(list);
     } catch (e) {
       setProblem('Could not load notebook: ' + e.message);
@@ -56,14 +57,17 @@ export default function Notebook({ at, waiting, category, online, home, back, sh
     load();
   }
 
+  const draftOf = record => drafts.find(draft => draft.key === editKey(record));
   // A Quick Capture has no template yet, unless one was chosen for its unsaved details.
   function edit(record, focus) {
-    const type = record.type || drafts.get(editKey(record));
+    const type = record.type || draftOf(record)?.type;
     show(type ? 'form' : 'choose', { type, recordId: record.id, focus });
   }
   const samples = records?.filter(isSample).length;
   const filtered = Boolean(waiting || category);
-  const shown = records?.filter(record => (!waiting || needsDetails(record)) && (!category || categoryOf(record) === category));
+  const work = records && waiting ? unfinished(records, drafts) : null;
+  const started = work?.started ?? [];
+  const shown = work ? work.saved : records?.filter(record => !category || categoryOf(record) === category);
 
   return (
     <section className="screen">
@@ -71,17 +75,18 @@ export default function Notebook({ at, waiting, category, online, home, back, sh
         ? <button className="back" onClick={back}>← Back</button>
         : <button className="back" onClick={home}>← Home</button>}
       <h2>{waiting ? 'Needs details' : category ? `${categories[category].icon} ${categories[category].name}` : 'My field notebook'}</h2>
-      <p className="muted">{waiting ? 'Choose a template and fill in what you remember' : 'Saved observations on this device'}</p>
+      <p className="muted">{waiting ? 'Fill in what you remember, then save' : 'Saved observations on this device'}</p>
       {filtered && <button className="card-btn" onClick={() => replace('notebook')}>Show all observations</button>}
       {!filtered && records?.length > 0 && <button className="card-btn" onClick={() => show('dashboard')}>📊 Dashboard</button>}
       {shown?.length > 0 && <> <ShowMap records={shown} onOpen={goTo} /></>}
       {problem && <p>{problem}</p>}
       {samples > 0 && !filtered && <SampleData count={samples} />}
       {records && !filtered && <BackupCard total={records.length} unsafe={unsafe.size} onChange={load} startBackup={startBackup} />}
-      {shown?.length === 0 && <p className="muted">{waiting ? '✓ Nothing is waiting for details.' : category ? 'No observations in this category.' : 'No observations yet. Go to the home screen to start.'}</p>}
+      {shown?.length === 0 && !started.length && <p className="muted">{waiting ? '✓ Nothing is waiting for details.' : category ? 'No observations in this category.' : 'No observations yet. Go to the home screen to start.'}</p>}
+      {started.map(draft => <DraftCard key={draft.key} draft={draft} onContinue={() => show('form', { type: draft.type })} />)}
       {shown?.map(record => (
         <RecordCard key={record.id} record={record} online={online}
-          backedUp={!unsafe.has(record.id)} hasDraft={drafts.has(editKey(record))}
+          backedUp={!unsafe.has(record.id)} hasDraft={Boolean(draftOf(record))}
           onEdit={focus => edit(record, focus)}
           onDelete={() => confirm('Delete this observation?') && remove(() => deleteRecord(record.id), [record])} />
       ))}

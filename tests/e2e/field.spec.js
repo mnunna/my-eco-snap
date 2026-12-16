@@ -19,13 +19,17 @@ test('the switch changes the screen at once and loses nothing', async () => {
   await expect(fieldSwitch()).toHaveAttribute('aria-checked', 'false');
   await fieldOn();
   await expect(fieldSwitch()).toHaveAttribute('aria-checked', 'true');
-  await button(/Fern/).click();
+  await button(/1 observation needs details/).click();
+  await expect(page.locator('.record.draft')).toContainText('Fern');
+  await button('Continue draft').click();
   await expect(page.locator('#name')).toHaveValue('Fern');
   await expect(page.getByRole('heading', { name: 'Plant observation' })).toBeVisible();
   await button('← Back').click();
   await fieldSwitch().click();
+  await expect(page.locator('.record.draft')).toContainText('Fern');
+  await button('← Home').click();
   await expect(button(/New Observation/)).toBeVisible();
-  await expect(button(/Fern/)).toBeVisible();
+  await expect(button(/1 observation needs details/)).toBeVisible();
 });
 
 test('it is still on after reopening with no internet, without a bright flash', async ({ phone, site }) => {

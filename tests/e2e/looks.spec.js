@@ -155,9 +155,9 @@ async function tour(page, site, look) {
     await expect(page.getByText('Name of ' + type)).toBeVisible();
   }
   await button('← Home').click();
-  await expect(page.locator('.draft-btn')).toHaveCount(2);
+  await expect(page.locator('.draft-btn')).toHaveCount(1);
   await look('home, work waiting');
-  await page.getByRole('button', { name: /needs details/ }).click();
+  await page.getByRole('button', { name: /2 observations need details/ }).click();
   await look('needs details');
   await button('Add details').click();
   await look('template list');

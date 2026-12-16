@@ -2,42 +2,27 @@ import { useState } from 'react';
 import Icon from './Icon.jsx';
 import { listRecords } from '../lib/db.js';
 import { listDrafts } from '../lib/extras.js';
-import { needsDetails } from '../lib/records.js';
-import { templates } from '../lib/templates.js';
+import { unfinished } from '../lib/unfinished.js';
 import { useRecordsChanged } from './useRecordsChanged.js';
 
 // Parts of the home screen.
 
-// Unfinished work: quick captures that need details, and drafts.
+// All unfinished work in one button: quick captures that need details, drafts and unsaved changes.
 export function Reminders({ show }) {
-  const [drafts, setDrafts] = useState([]);
   const [waiting, setWaiting] = useState(0);
-  useRecordsChanged(() => {
-    listDrafts().then(setDrafts).catch(() => {});
-    listRecords().then(list => setWaiting(list.filter(needsDetails).length)).catch(() => {});
+  useRecordsChanged(async () => {
+    // If one of the two cannot be read, still count the other.
+    const [records, drafts] = await Promise.all([listRecords().catch(() => []), listDrafts().catch(() => [])]);
+    setWaiting(unfinished(records, drafts).count);
   });
 
+  if (!waiting) return null;
   return (
-    <>
-        {waiting > 0 && (
-          <button className="menu-btn draft-btn" onClick={() => show('notebook', { waiting: true })}>
-            <span className="draft-icon" aria-hidden="true">📝</span>
-            <span className="ml">{waiting === 1 ? '1 observation needs details' : `${waiting} observations need details`}</span>
-            <span className="chev"><Icon name="chevron" /></span>
-          </button>
-        )}
-        {drafts.map(draft => (
-          <button key={draft.key} className="menu-btn draft-btn"
-            onClick={() => show('form', { type: draft.type, recordId: draft.recordId })}>
-            <span className="draft-icon" aria-hidden="true">{templates[draft.type]?.icon}</span>
-            <span className="ml">
-              <small>{draft.recordId ? 'Continue editing' : 'Continue draft'}</small>
-              {draft.name.trim() || `${templates[draft.type]?.name} observation`}
-            </span>
-            <span className="chev"><Icon name="chevron" /></span>
-          </button>
-        ))}
-    </>
+    <button className="menu-btn draft-btn" onClick={() => show('notebook', { waiting: true })}>
+      <span className="draft-icon" aria-hidden="true">📝</span>
+      <span className="ml">{waiting === 1 ? '1 observation needs details' : `${waiting} observations need details`}</span>
+      <span className="chev"><Icon name="chevron" /></span>
+    </button>
   );
 }
 

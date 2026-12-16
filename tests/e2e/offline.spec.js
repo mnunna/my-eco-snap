@@ -123,10 +123,11 @@ test('a draft can be continued after reopening with no internet', async ({ site 
   await page.locator('#name').fill('Half a frog');
   await homeButton('← Back').click();
   await homeButton('← Home').click();
-  await expect(homeButton(/Continue draft/)).toBeVisible();
+  await expect(homeButton(/1 observation needs details/)).toBeVisible();
   await site.goDark();
   await launch(page, site);
-  await homeButton(/Continue draft/).click();
+  await homeButton(/1 observation needs details/).click();
+  await homeButton('Continue draft').click();
   await expect(page.locator('#name')).toHaveValue('Half a frog');
 });
 

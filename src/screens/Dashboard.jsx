@@ -3,10 +3,10 @@ import { ShowMap } from '../components/ObservationMap.jsx';
 import SampleData from '../components/SampleData.jsx';
 import { useRecordsChanged } from '../components/useRecordsChanged.js';
 import { listRecords } from '../lib/db.js';
-import { notBackedUp } from '../lib/extras.js';
-import { needsDetails } from '../lib/records.js';
+import { listDrafts, notBackedUp } from '../lib/extras.js';
 import { isSample } from '../lib/sample.js';
 import { summarize } from '../lib/summary.js';
+import { unfinished } from '../lib/unfinished.js';
 
 // A number with its meaning. With onClick it is a button.
 function Tile({ count, label, onClick }) {
@@ -45,11 +45,13 @@ function Bars({ title, rows, open }) {
 export default function Dashboard({ back, show }) {
   const [records, setRecords] = useState(null); // null until loaded
   const [unsafe, setUnsafe] = useState(0);
+  const [drafts, setDrafts] = useState([]);
   const [problem, setProblem] = useState('');
   useRecordsChanged(async () => {
     try {
       const list = await listRecords();
       setUnsafe((await notBackedUp(list).catch(() => list)).length);
+      setDrafts(await listDrafts().catch(() => []));
       setRecords(list);
     } catch (e) {
       setProblem('Could not load your observations: ' + e.message);
@@ -58,7 +60,7 @@ export default function Dashboard({ back, show }) {
 
   const samples = records?.filter(isSample).length;
   const summary = records && summarize(records);
-  const waiting = records?.filter(needsDetails).length;
+  const waiting = records && unfinished(records, drafts).count; // the same number as on the home screen
   return (
     <section className="screen">
       <button className="back" onClick={back}>← Back</button>

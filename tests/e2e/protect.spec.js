@@ -11,7 +11,8 @@ test.beforeEach(async ({ phone, site }) => {
 });
 const button = name => page.getByRole('button', { name, exact: typeof name === 'string' });
 const name = () => page.locator('#name');
-const drafts = () => page.locator('.draft-btn');
+const waiting = () => page.locator('.draft-btn'); // one button on the home screen for all unfinished work
+const drafts = () => page.locator('.record.draft');
 async function add(species) {
   await openTemplate(page, 'Plant');
   await name().fill(species);
@@ -40,15 +41,20 @@ test.describe('drafts', () => {
     await name().fill('Half a frog');
     await button('← Back').click();
     await button('← Home').click();
+    await expect(waiting()).toContainText('2 observations need details');
+    await waiting().click();
     await expect(drafts()).toHaveCount(2);
 
-    await drafts().filter({ hasText: 'Half a fern' }).click();
+    await drafts().filter({ hasText: 'Half a fern' }).getByRole('button', { name: 'Continue draft' }).click();
     await expect(name()).toHaveValue('Half a fern');
     await expect(page.locator('#detail1')).toHaveValue('Green');
     await expect(page.locator('.thumb img')).toHaveCount(1);
     await button('✓ Save observation').click();
     await button('Back to home').click();
+    await expect(waiting()).toContainText('1 observation needs details');
+    await waiting().click();
     await expect(drafts()).toHaveText(/Half a frog/);
+    await button('← Home').click();
     await button(/Saved Records/).click();
     await expect(page.locator('.record')).toHaveCount(1);
     await expect(page.locator('.record .thumb img')).toHaveCount(1);
@@ -73,7 +79,7 @@ test.describe('drafts', () => {
     await button('← Back').click();
     await button('← Home').click();
     await page.waitForTimeout(300);
-    await expect(drafts()).toHaveCount(0);
+    await expect(waiting()).toHaveCount(0);
   });
 
   test('Start over asks first', async () => {
@@ -152,6 +158,10 @@ test('editing changes the same record, and unsaved edits wait as a draft', async
   await button('← Back').click();
   await expect(page.locator('.record h3')).toHaveText([/Newer/, /Older/]);
   await expect(older).toContainText('Unsaved changes');
+  await button('← Home').click();
+  await expect(waiting()).toContainText('1 observation needs details');
+  await waiting().click();
+  await expect(page.locator('.record h3')).toHaveText([/Older/]); // only the one with unsaved changes
   await older.getByRole('button', { name: 'Continue editing' }).click();
   await expect(name()).toHaveValue('Corrected');
   await button('✓ Save changes').click();
@@ -172,7 +182,7 @@ test('deleting a record removes its unsaved edits', async () => {
   await expect(page.locator('.record')).toHaveCount(0);
   await button('← Home').click();
   await page.waitForTimeout(300);
-  await expect(drafts()).toHaveCount(0);
+  await expect(waiting()).toHaveCount(0);
 });
 
 test.describe('backup and restore', () => {

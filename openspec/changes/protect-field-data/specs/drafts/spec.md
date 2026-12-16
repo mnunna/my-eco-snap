@@ -26,11 +26,11 @@ While an observation is being entered or edited, the app SHALL save everything e
 - **THEN** the form says that the draft is not saved
 
 ### Requirement: Continuing a draft
-The home screen SHALL list unfinished drafts so the user can continue them. Each template and each edited record SHALL keep its own draft.
+The home screen SHALL count drafts and unsaved changes together with the observations that need details, in one button. It SHALL open a list where the user can continue each of them. Each template and each edited record SHALL keep its own draft.
 
 #### Scenario: Two drafts at once
 - **WHEN** the user leaves a Plant form unfinished and then starts an Animal form
-- **THEN** both drafts are kept and both are listed on the home screen
+- **THEN** both drafts are kept and both are counted on the home screen and listed when the user taps the number
 
 #### Scenario: Nothing entered
 - **WHEN** the user opens a form and leaves without entering anything
