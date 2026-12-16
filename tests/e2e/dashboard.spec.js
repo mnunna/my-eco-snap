@@ -21,7 +21,7 @@ test('totals, bars and categories, with no signal', async ({ site }) => {
   await button(/Dashboard/).click();
   await expect(page.getByText('No observations yet')).toBeVisible();
   await expect(page.locator('.bars')).toHaveCount(0);
-  await button('← Back').click();
+  await button('← Home').click();
 
   await add('Plant', 'Fern');
   await add('Plant', 'fern');
@@ -37,13 +37,17 @@ test('totals, bars and categories, with no signal', async ({ site }) => {
   expect(await width('Plant')).toBeCloseTo(2 * await width('Reptile'), 0);
 
   await button(/Reptile/).click();
-  await expect(page.getByRole('heading', { name: 'Reptile' })).toBeVisible();
-  await expect(page.locator('.record')).toHaveCount(1);
-  await expect(page.locator('.record')).toContainText('Gecko');
+  await expect(button(/Reptile/)).toHaveAttribute('aria-pressed', 'true');
+  await expect(button(/Reptile/)).toBeInViewport({ ratio: 1 });
+  await expect(page.locator('.row')).toHaveText([/Gecko/]);
   await page.goBack(); // the phone's Back button
   await expect(tile('observations')).toHaveText('3');
   await button(/Reptile/).click();
-  await button('Show all observations').click();
-  await expect(page.locator('.record')).toHaveCount(3);
-  await expect(page.locator('.backup')).toBeVisible();
+  await button('All 3').click();
+  await expect(page.locator('.row')).toHaveCount(3);
+  await button('← Dashboard').click();
+  await button(/not backed up/).click();
+  await expect(page.locator('.backup')).toContainText('3 of 3 observations not in a backup yet');
+  await button('← Dashboard').click();
+  await expect(tile('observations')).toHaveText('3');
 });

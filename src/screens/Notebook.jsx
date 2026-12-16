@@ -1,112 +1,126 @@
 import { useEffect, useRef, useState } from 'react';
-import BackupCard from '../components/BackupCard.jsx';
-import DraftCard from '../components/DraftCard.jsx';
-import { ShowMap } from '../components/ObservationMap.jsx';
-import RecordCard from '../components/RecordCard.jsx';
-import SampleData from '../components/SampleData.jsx';
+import Icon from '../components/Icon.jsx';
+import ObservationMap from '../components/ObservationMap.jsx';
+import { DraftRow, RecordRow } from '../components/RecordRow.jsx';
+import { SampleNote, TrySampleData } from '../components/SampleData.jsx';
 import { useRecordsChanged } from '../components/useRecordsChanged.js';
-import { clearRecords, deleteRecord, listRecords } from '../lib/db.js';
-import { deleteDraft, draftKey, listDrafts, notBackedUp } from '../lib/extras.js';
+import { listRecords } from '../lib/db.js';
+import { draftKey, listDrafts } from '../lib/extras.js';
 import { isSample } from '../lib/sample.js';
+import { matches } from '../lib/search.js';
 import { categories, categoryOf } from '../lib/summary.js';
 import { unfinished } from '../lib/unfinished.js';
 
-const editKey = record => draftKey(record.type, record.id);
-
-// Goes to one observation in the list.
-function goTo(id) {
-  const card = document.getElementById('record-' + id);
-  card?.focus({ preventScroll: true });
-  card?.scrollIntoView();
+function dayOf(record) {
+  const date = new Date(record.createdAt);
+  const year = date.getFullYear() === new Date().getFullYear() ? undefined : 'numeric';
+  return date.toLocaleDateString(undefined, { weekday: 'long', month: 'short', day: 'numeric', year });
 }
 
-// With `at`, starts at that observation. With `waiting`, shows only unfinished work: drafts, and observations that need details or have unsaved changes. With `category`, only that category.
-export default function Notebook({ at, waiting, category, online, home, back, show, replace }) {
+// Everything that was saved, as a list or on a map. `start` is how to open it:
+//   pick  'all', 'waiting' (unfinished work: drafts, and observations that need details or have unsaved changes) or a category
+//   find  what was typed in the search box
+//   map   true for the map
+//   at    the observation to show first
+//   from  the screen to go back to, if it is not home
+export default function Notebook({ start, home, back, show, remember }) {
   const [records, setRecords] = useState(null); // null until loaded
-  const [unsafe, setUnsafe] = useState(new Set()); // IDs not in a backup
   const [drafts, setDrafts] = useState([]);
-  const [clearing, setClearing] = useState(false);
   const [problem, setProblem] = useState('');
-  const startBackup = useRef(null);
+  const [pick, setPick] = useState(start.pick || 'all');
+  const [find, setFind] = useState(start.find || '');
+  const [map, setMap] = useState(Boolean(start.map));
+  const chips = useRef(null);
 
-  async function load() {
+  useRecordsChanged(async () => {
     try {
       const list = await listRecords();
-      // If the extras cannot be read, still show the observations.
-      const missing = await notBackedUp(list).catch(() => list);
-      const kept = await listDrafts().catch(() => []);
-      setUnsafe(new Set(missing.map(record => record.id)));
-      setDrafts(kept);
+      setDrafts(await listDrafts().catch(() => [])); // if they cannot be read, still show the observations
       setRecords(list);
     } catch (e) {
-      setProblem('Could not load notebook: ' + e.message);
+      setProblem('Could not load your records: ' + e.message);
     }
-  }
-  useRecordsChanged(load);
+  });
   const loaded = records !== null;
-  useEffect(() => { if (loaded && at) goTo(at); }, [loaded, at]);
+  useEffect(() => { // not on every letter: Safari refuses too many changes of the history
+    const timer = setTimeout(() => remember({ pick, find, map }), 300);
+    return () => clearTimeout(timer);
+  }, [pick, find, map]);
+  useEffect(() => {
+    if (!loaded || !start.at) return;
+    const row = document.getElementById('record-' + start.at);
+    row?.focus({ preventScroll: true });
+    row?.scrollIntoView({ block: 'center' });
+  }, [loaded]);
+  useEffect(() => { // a filter chosen on another screen may be past the edge
+    const chosen = chips.current?.querySelector('[aria-pressed=true]');
+    if (chosen) chips.current.scrollLeft = chosen.offsetLeft - 18;
+  }, [loaded]);
 
-  async function remove(action, removed) {
-    try {
-      await action();
-      for (const record of removed) await deleteDraft(editKey(record)).catch(() => {});
-    } catch (e) {
-      alert('Could not delete: ' + e.message);
-    }
-    setClearing(false);
-    load();
+  function open(record) {
+    remember({ pick, find, map, at: record.id });
+    show('record', { recordId: record.id });
   }
 
-  const draftOf = record => drafts.find(draft => draft.key === editKey(record));
-  // A Quick Capture has no template yet, unless one was chosen for its unsaved details.
-  function edit(record, focus) {
-    const type = record.type || draftOf(record)?.type;
-    show(type ? 'form' : 'choose', { type, recordId: record.id, focus });
-  }
+  const work = unfinished(records ?? [], drafts);
   const samples = records?.filter(isSample).length;
-  const filtered = Boolean(waiting || category);
-  const work = records && waiting ? unfinished(records, drafts) : null;
-  const started = work?.started ?? [];
-  const shown = work ? work.saved : records?.filter(record => !category || categoryOf(record) === category);
+  const hasDraft = record => drafts.some(draft => draft.key === draftKey(record.type, record.id));
+  const started = pick === 'waiting' && !map ? work.started.filter(draft => matches({ ...draft, species: draft.name }, find)) : [];
+  const shown = (pick === 'waiting' ? work.saved : (records ?? []).filter(record => pick === 'all' || categoryOf(record) === pick))
+    .filter(record => matches(record, find));
+  const empty = loaded && !records.length && !work.count;
+
+  const filters = [
+    ['all', `All ${records?.length}`],
+    ...(work.count || pick === 'waiting' ? [['waiting', `📝 Needs details ${work.count}`]] : []),
+    // Quick captures without a template are under "Needs details", unless the dashboard asked for exactly those.
+    ...Object.entries(categories)
+      .filter(([id]) => id === pick || (id !== 'none' && records?.some(record => categoryOf(record) === id)))
+      .map(([id, { icon, name }]) => [id, `${icon} ${name}`]),
+  ];
 
   return (
     <section className="screen">
-      {category
-        ? <button className="back" onClick={back}>← Back</button>
-        : <button className="back" onClick={home}>← Home</button>}
-      <h2>{waiting ? 'Needs details' : category ? `${categories[category].icon} ${categories[category].name}` : 'My field notebook'}</h2>
-      <p className="muted">{waiting ? 'Fill in what you remember, then save' : 'Saved observations on this device'}</p>
-      {filtered && <button className="card-btn" onClick={() => replace('notebook')}>Show all observations</button>}
-      {!filtered && records?.length > 0 && <button className="card-btn" onClick={() => show('dashboard')}>📊 Dashboard</button>}
-      {shown?.length > 0 && <> <ShowMap records={shown} onOpen={goTo} /></>}
-      {problem && <p>{problem}</p>}
-      {samples > 0 && !filtered && <SampleData count={samples} />}
-      {records && !filtered && <BackupCard total={records.length} unsafe={unsafe.size} onChange={load} startBackup={startBackup} />}
-      {shown?.length === 0 && !started.length && <p className="muted">{waiting ? '✓ Nothing is waiting for details.' : category ? 'No observations in this category.' : 'No observations yet. Go to the home screen to start.'}</p>}
-      {started.map(draft => <DraftCard key={draft.key} draft={draft} onContinue={() => show('form', { type: draft.type })} />)}
-      {shown?.map(record => (
-        <RecordCard key={record.id} record={record} online={online}
-          backedUp={!unsafe.has(record.id)} hasDraft={Boolean(draftOf(record))}
-          onEdit={focus => edit(record, focus)}
-          onDelete={() => confirm('Delete this observation?') && remove(() => deleteRecord(record.id), [record])} />
-      ))}
-      {samples === 0 && !filtered && <SampleData count={0} />}
-      {records?.length > 0 && !filtered && !clearing && (
-        <button className="btn danger" onClick={() => setClearing(true)}>Clear all local observations</button>
-      )}
-      {clearing && (
-        <div className="backup warn">
-          <p><b>Delete all {records.length} from this device?</b></p>
-          <p>{unsafe.size ? `${unsafe.size} not in a backup will be lost for good.` : 'You can restore them from your backup file.'}</p>
-          <div className="card-btns">
-            {unsafe.size > 0 && (
-              <button className="card-btn strong" onClick={() => { setClearing(false); window.scrollTo(0, 0); startBackup.current(); }}>Back up first</button>
-            )}
-            <button className="card-btn del-one" onClick={() => remove(clearRecords, records)}>Delete everything</button>
-            <button className="card-btn" onClick={() => setClearing(false)}>Cancel</button>
+      <button className="back" onClick={start.from ? back : home}>← {start.from || 'Home'}</button>
+      <div className="rec-head">
+        <h2>Records</h2>
+        {loaded && !empty && (
+          <div className="seg" role="group" aria-label="Show as">
+            <button aria-pressed={!map} onClick={() => setMap(false)}>List</button>
+            <button aria-pressed={map} onClick={() => setMap(true)}>Map</button>
           </div>
+        )}
+      </div>
+      {problem && <p className="problem">{problem}</p>}
+      {empty && (
+        <div className="empty">
+          <Icon name="notebook" />
+          <h3>No observations yet</h3>
+          <p className="muted">What you save shows up here, as a list and on a map.</p>
+          <button className="btn primary" onClick={() => show('choose')}>Make your first observation</button>
+          <TrySampleData />
         </div>
       )}
+      {loaded && !empty && <>
+        <div className="find">
+          <Icon name="search" />
+          <input type="search" aria-label="Search records" placeholder="Name, place or notes" autoComplete="off" value={find} onChange={e => setFind(e.target.value)} />
+        </div>
+        <div className="chips" ref={chips} role="group" aria-label="Filter">
+          {filters.map(([id, label]) => <button key={id} className="pick" aria-pressed={pick === id} onClick={() => setPick(id)}>{label}</button>)}
+        </div>
+        {samples > 0 && <SampleNote count={samples} show={show} />}
+        {!shown.length && !started.length && (
+          <p className="muted" role="status">{find.trim() ? 'Nothing matches your search.' : pick === 'waiting' ? '✓ Nothing is waiting for details.' : 'No observations here yet.'}</p>
+        )}
+        {/* A new filter zooms to its own pins. */}
+        {map && shown.length > 0 && <ObservationMap key={pick} records={shown} at={start.at} onOpen={id => open({ id })} />}
+        {started.map(draft => <DraftRow key={draft.key} draft={draft} onOpen={() => show('form', { type: draft.type })} />)}
+        {!map && shown.map((record, i) => [
+          (!i || dayOf(shown[i - 1]) !== dayOf(record)) && <h3 key={'day ' + record.id} className="day">{dayOf(record)}</h3>,
+          <RecordRow key={record.id} record={record} hasDraft={hasDraft(record)} onOpen={() => open(record)} />,
+        ])}
+      </>}
     </section>
   );
 }

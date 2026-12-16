@@ -1,4 +1,4 @@
-import { expect, launch, makePhoto, offlineReady, openTemplate, readDownload, test } from './helpers.js';
+import { expect, launch, makePhoto, offlineReady, openRecord, openRecords, openSaved, openTemplate, readDownload, test } from './helpers.js';
 
 let page, dialogs;
 test.beforeEach(async ({ phone, site }) => {
@@ -9,7 +9,7 @@ test.beforeEach(async ({ phone, site }) => {
 });
 
 const save = () => page.getByRole('button', { name: 'Save observation' }).click();
-const openNotebook = () => page.getByRole('button', { name: 'View field notebook' }).click();
+const openNotebook = () => openSaved(page);
 
 for (const [name, fields] of Object.entries({
   Plant: ['Leaf shape', 'Leaf color', 'Plant height'],
@@ -147,19 +147,28 @@ test('deleting asks first', async () => {
     await save();
     await page.getByRole('button', { name: 'Back to home' }).click();
   }
-  await page.getByRole('button', { name: 'Saved Records' }).click();
-  await expect(page.locator('.record h3')).toHaveText([/Two/, /One/]);
+  await openRecords(page);
+  const rows = page.locator('.row');
+  await expect(rows).toHaveText([/Two/, /One/]);
+  await openRecord(page, 'Two');
   page.acceptDialogs = false;
-  await page.getByRole('button', { name: 'Delete' }).first().click();
-  await page.getByRole('button', { name: 'Clear all local observations' }).click();
-  await expect(page.locator('.backup').last()).toContainText('2 not in a backup will be lost');
-  await page.getByRole('button', { name: 'Cancel' }).click();
-  await expect(page.locator('.record')).toHaveCount(2);
+  await page.getByRole('button', { name: 'Delete' }).click();
+  await expect(page.locator('.record')).toContainText('Two');
   page.acceptDialogs = true;
-  await page.getByRole('button', { name: 'Delete' }).first().click();
-  await expect(page.locator('.record h3')).toHaveText([/One/]);
-  await page.getByRole('button', { name: 'Clear all local observations' }).click();
+  await page.getByRole('button', { name: 'Delete' }).click();
+  await expect(rows).toHaveText([/One/]);
+
+  await page.getByRole('button', { name: 'Settings' }).click();
+  await page.getByRole('button', { name: 'Delete all observations' }).click();
+  await expect(page.locator('.backup')).toContainText('1 not in a backup will be lost');
+  await page.getByRole('button', { name: 'Cancel' }).click();
+  await page.getByRole('button', { name: '← Back' }).click();
+  await expect(rows).toHaveCount(1);
+  await page.getByRole('button', { name: 'Settings' }).click();
+  await page.getByRole('button', { name: 'Delete all observations' }).click();
   await page.getByRole('button', { name: 'Delete everything' }).click();
+  await expect(page.getByText('✓ Everything is deleted.')).toBeVisible();
+  await page.getByRole('button', { name: '← Back' }).click();
   await expect(page.getByText('No observations yet')).toBeVisible();
 });
 
@@ -175,8 +184,10 @@ test('works with no signal: open, save, read, export and share', async ({ site }
   await save();
   await expect(page.getByText('Observation saved!')).toBeVisible();
   await launch(page, site);
-  await page.getByRole('button', { name: 'Saved Records' }).click();
-  await expect(page.locator('.record')).toContainText('Offline gecko');
+  await openRecords(page);
+  await expect(page.locator('.row')).toContainText('Offline gecko');
+  await page.getByRole('button', { name: '← Home' }).click();
+  await page.getByRole('button', { name: 'Back up & export' }).click();
   const download = page.waitForEvent('download');
   await page.getByRole('button', { name: '⬇ Back up' }).click();
   const file = await download;
@@ -184,6 +195,7 @@ test('works with no signal: open, save, read, export and share', async ({ site }
   expect(readDownload(await file.path())[0].species).toBe('Offline gecko');
 
   await launch(page, site);
+  await page.getByRole('button', { name: 'Settings' }).click();
   await page.getByRole('link', { name: 'Share EcoSnap' }).click();
   await expect(page.getByRole('img', { name: /QR code/ })).toBeVisible();
   expect(await page.locator('img').evaluate(i => i.naturalWidth)).toBeGreaterThan(0);

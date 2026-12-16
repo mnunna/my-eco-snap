@@ -14,16 +14,8 @@ const Grid = L.GridLayer.extend({ createTile: () => L.DomUtil.create('div', 'gri
 
 const spot = pin => [pin.lat, pin.lon];
 
-// A button that opens and closes the map in the page.
-export function ShowMap({ records, onOpen }) {
-  const [open, setOpen] = useState(false);
-  return <>
-    <button className="card-btn" aria-expanded={open} onClick={() => setOpen(!open)}>🗺️ {open ? 'Hide map' : 'Show map'}</button>
-    {open && <ObservationMap records={records} onOpen={onOpen} />}
-  </>;
-}
-
-function ObservationMap({ records, onOpen }) {
+// With `at`, that observation is already picked.
+export default function ObservationMap({ records, at: first, onOpen }) {
   const online = useOnline();
   const box = useRef(null); // the element that Leaflet draws in
   const map = useRef(null);
@@ -31,7 +23,7 @@ function ObservationMap({ records, onOpen }) {
   const seen = useRef(new Set()); // places the map was already zoomed to fit
   const [background, setBackgroundState] = useState(wantsBackground);
   const [failed, setFailed] = useState(false); // the background did not load
-  const [picked, setPicked] = useState({ ids: [], at: 0 }); // the pins under the last tap, and which one is shown
+  const [picked, setPicked] = useState({ ids: first ? [first] : [], at: 0 }); // the pins under the last tap, and which one is shown
 
   const pins = pinsFor(records);
   const hidden = records.length - pins.length;

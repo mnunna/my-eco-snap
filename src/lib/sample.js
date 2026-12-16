@@ -1,11 +1,14 @@
 import { deleteRecords, listRecords, saveRecords } from './db.js';
-import { deleteDraft, draftKey } from './extras.js';
+import { deleteEdits } from './extras.js';
 import { tellScreens } from './quick.js';
 
 // Made-up observations for testing and demos. They are stored like real ones, so every screen can be tried,
 // but each is marked with `sample: true`. The mark stays after editing, and is in backups and spreadsheets.
 // The first five, the photos and the voice note come from Eco Note, our iPhone app.
 export const isSample = record => record.sample === true;
+const PREFIX = 'Sample: ';
+// For lists that already say which ones are samples.
+export const shortName = record => (isSample(record) && record.species.startsWith(PREFIX) ? record.species.slice(PREFIX.length) : record.species);
 
 const FROG = 'tree-frog.jpg';
 const FUNGI = 'glowing-fungi.jpg';
@@ -86,7 +89,7 @@ export function sampleRecords(files, now = new Date()) {
       location: '', notes: '', details: {}, ...rest,
       id: `sample-${i + 1}`, // always the same, so loading again replaces them
       sample: true,
-      species: species && 'Sample: ' + species,
+      species: species && PREFIX + species,
       gps: gps ? { lat: gps[0], lon: gps[1], acc: gps[2] } : null,
       photos: photo ? [{ blob: files[photo], type: files[photo].type, takenAt: createdAt }] : [],
       audio: voice ? [{ blob: files[voice], type: files[voice].type, duration: VOICE_SECONDS, recordedAt: createdAt }] : [],
@@ -102,20 +105,18 @@ async function readFile(name, type) {
   return [name, new Blob([await answer.arrayBuffer()], { type })];
 }
 
-const deleteDrafts = records => Promise.all(records.map(record => deleteDraft(draftKey(record.type, record.id))));
-
 // Adds the sample observations, or puts them back as they were.
 export async function loadSampleData() {
   const files = Object.fromEntries(await Promise.all([readFile(FROG, 'image/jpeg'), readFile(FUNGI, 'image/jpeg'), readFile(VOICE, 'audio/mp4')]));
   const records = sampleRecords(files);
   await saveRecords(records);
-  await deleteDrafts(records);
+  await deleteEdits(records);
   tellScreens();
 }
 
 export async function removeSampleData() {
   const records = (await listRecords()).filter(isSample);
   await deleteRecords(records.map(record => record.id));
-  await deleteDrafts(records);
+  await deleteEdits(records);
   tellScreens();
 }

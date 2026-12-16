@@ -11,11 +11,14 @@ import ObservationForm from './screens/ObservationForm.jsx';
 import Captured from './screens/Captured.jsx';
 import Saved from './screens/Saved.jsx';
 import Notebook from './screens/Notebook.jsx';
+import RecordPage from './screens/RecordPage.jsx';
 import Dashboard from './screens/Dashboard.jsx';
+import Backup from './screens/Backup.jsx';
+import Settings from './screens/Settings.jsx';
 
 export default function App() {
   const online = useOnline();
-  const { view, show, replace, back, home } = useScreens();
+  const { view, show, replace, remember, back, home } = useScreens();
   const { screen } = view;
   const copy = useOfflineCopy(screen);
   const [field, setField] = useState(isFieldMode);
@@ -36,13 +39,13 @@ export default function App() {
           </span>
         </div>
         <div className="toggles">
-          <button type="button" role="switch" aria-checked={field} className={'toggle' + (field ? ' on' : '')}
-            aria-label="Glove mode" title={field ? 'Glove mode is on: big buttons' : 'Glove mode: big buttons for gloves and rain'} onClick={switchField}>
-            <Icon name="glove" />
+          <button type="button" role="switch" aria-checked={field} className={'toggle gloves' + (field ? ' on' : '')}
+            title={field ? 'Glove mode is on: big buttons' : 'Glove mode: big buttons for gloves and rain'} onClick={switchField}>
+            <Icon name="glove" /><span>Gloves</span>
           </button>
-          <button type="button" className="toggle" onClick={switchTheme}
-            aria-label={theme === 'dark' ? 'Switch to light theme' : 'Switch to dark theme'} title={theme === 'dark' ? 'Switch to light theme' : 'Switch to dark theme'}>
-            <Icon name={theme === 'dark' ? 'moon' : 'sun'} />
+          <button type="button" className="toggle" aria-label="Settings" title="Settings" aria-current={screen === 'settings' ? 'page' : undefined}
+            onClick={() => (screen === 'settings' ? back() : show('settings'))}>
+            <Icon name="sliders" />
           </button>
         </div>
       </header>
@@ -59,8 +62,11 @@ export default function App() {
         {screen === 'form' && <ObservationForm type={view.type} recordId={view.recordId} focus={view.focus} online={online} back={back} replace={replace} />}
         {screen === 'captured' && <Captured key={view.recordId} recordId={view.recordId} home={home} show={show} replace={replace} />}
         {screen === 'saved' && <Saved edited={view.edited} recordId={view.recordId} home={home} show={show} />}
-        {screen === 'notebook' && <Notebook key={`${view.waiting} ${view.category}`} at={view.at} waiting={view.waiting} category={view.category} online={online} home={home} back={back} show={show} replace={replace} />}
-        {screen === 'dashboard' && <Dashboard back={back} show={show} />}
+        {screen === 'notebook' && <Notebook start={view} home={home} back={back} show={show} remember={remember} />}
+        {screen === 'record' && <RecordPage recordId={view.recordId} online={online} back={back} show={show} />}
+        {screen === 'dashboard' && <Dashboard home={home} show={show} />}
+        {screen === 'backup' && <Backup from={view.from} home={home} back={back} />}
+        {screen === 'settings' && <Settings online={online} copy={copy} field={field} switchField={switchField} dark={theme === 'dark'} switchTheme={switchTheme} back={back} show={show} />}
       </main>
       <footer>EcoSnap · FLL BioGlow student prototype</footer>
     </div>

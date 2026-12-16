@@ -1,6 +1,6 @@
 import { strToU8, zipSync } from 'fflate';
 import { readFileSync } from 'node:fs';
-import { expect, makePhoto, openTemplate, test } from './helpers.js';
+import { expect, makePhoto, openRecord, openRecords, openSaved, openTemplate, test } from './helpers.js';
 
 let page, dialogs, answer;
 test.beforeEach(async ({ phone, site }) => {
@@ -12,7 +12,9 @@ test.beforeEach(async ({ phone, site }) => {
 const button = name => page.getByRole('button', { name, exact: typeof name === 'string' });
 const name = () => page.locator('#name');
 const waiting = () => page.locator('.draft-btn'); // one button on the home screen for all unfinished work
-const drafts = () => page.locator('.record.draft');
+const rows = () => page.locator('.row');
+const drafts = () => rows().filter({ hasText: 'Draft, not saved yet' });
+const openBackup = async () => { await button(/Back up & export/).click(); await expect(page.locator('.backup')).toBeVisible(); };
 async function add(species) {
   await openTemplate(page, 'Plant');
   await name().fill(species);
@@ -45,7 +47,7 @@ test.describe('drafts', () => {
     await waiting().click();
     await expect(drafts()).toHaveCount(2);
 
-    await drafts().filter({ hasText: 'Half a fern' }).getByRole('button', { name: 'Continue draft' }).click();
+    await drafts().filter({ hasText: 'Half a fern' }).click();
     await expect(name()).toHaveValue('Half a fern');
     await expect(page.locator('#detail1')).toHaveValue('Green');
     await expect(page.locator('.thumb img')).toHaveCount(1);
@@ -55,8 +57,9 @@ test.describe('drafts', () => {
     await waiting().click();
     await expect(drafts()).toHaveText(/Half a frog/);
     await button('← Home').click();
-    await button(/Saved Records/).click();
-    await expect(page.locator('.record')).toHaveCount(1);
+    await openRecords(page);
+    await expect(rows()).toHaveCount(1);
+    await openRecord(page);
     await expect(page.locator('.record .thumb img')).toHaveCount(1);
   });
 
@@ -126,7 +129,7 @@ test.describe('drafts', () => {
     await name().fill('Quick');
     await page.locator('input[type=file][multiple]').setInputFiles({ name: 'p.jpg', mimeType: 'image/jpeg', buffer });
     await button('✓ Save observation').click();
-    await button('View field notebook').click();
+    await openSaved(page);
     await expect(page.locator('.record .thumb img')).toHaveCount(1);
   });
 });
@@ -150,36 +153,41 @@ test('the phone Back button moves between screens', async () => {
 test('editing changes the same record, and unsaved edits wait as a draft', async () => {
   await add('Older');
   await add('Newer');
-  await button(/Saved Records/).click();
-  const older = page.locator('.record').filter({ hasText: 'Older' });
-  await older.getByRole('button', { name: 'Edit' }).click();
+  await openRecords(page);
+  await openRecord(page, 'Older');
+  await button('Edit').click();
   await expect(name()).toHaveValue('Older');
   await name().fill('Corrected');
   await button('← Back').click();
-  await expect(page.locator('.record h3')).toHaveText([/Newer/, /Older/]);
-  await expect(older).toContainText('Unsaved changes');
+  await expect(page.locator('.record')).toContainText('Unsaved changes');
+  await button('← Records').click();
+  await expect(rows()).toHaveText([/Newer/, /Older.*Unsaved changes/]);
   await button('← Home').click();
   await expect(waiting()).toContainText('1 observation needs details');
   await waiting().click();
-  await expect(page.locator('.record h3')).toHaveText([/Older/]); // only the one with unsaved changes
-  await older.getByRole('button', { name: 'Continue editing' }).click();
+  await expect(rows()).toHaveText([/Older/]); // only the one with unsaved changes
+  await openRecord(page);
+  await button('Continue editing').click();
   await expect(name()).toHaveValue('Corrected');
   await button('✓ Save changes').click();
   await expect(page.getByText('Changes saved!')).toBeVisible();
-  await button('View field notebook').click();
-  await expect(page.locator('.record h3')).toHaveText([/Newer/, /Corrected/]); // same place, no copy
-  await expect(page.locator('.record').last()).toContainText('Edited');
+  await button('View records').click();
+  await expect(rows()).toHaveText([/Newer/, /Corrected/]); // same place, no copy
+  await expect(rows().last()).toBeFocused(); // the one that was saved
   await expect(page.getByText('Unsaved changes')).toHaveCount(0);
+  await openRecord(page, 'Corrected');
+  await expect(page.locator('.record')).toContainText('Edited');
 });
 
 test('deleting a record removes its unsaved edits', async () => {
   await add('Fern');
-  await button(/Saved Records/).click();
+  await openRecords(page);
+  await openRecord(page);
   await button('Edit').click();
   await name().fill('Changed');
   await button('← Back').click();
   await button('Delete').click();
-  await expect(page.locator('.record')).toHaveCount(0);
+  await expect(page.getByText('No observations yet')).toBeVisible();
   await button('← Home').click();
   await page.waitForTimeout(300);
   await expect(waiting()).toHaveCount(0);
@@ -194,57 +202,76 @@ test.describe('backup and restore', () => {
     await button('✓ Save observation').click();
     await button('Back to home').click();
     await add('Second');
-    await button(/Saved Records/).click();
+    await openBackup();
     await expect(page.locator('.backup')).toContainText('2 of 2 observations not in a backup');
 
     await download(() => button('⬇ Back up').click());
     await button('No').click();
-    await expect(page.getByText('Not backed up', { exact: true })).toHaveCount(2); // saying no means no
+    await expect(page.locator('.backup')).toContainText('2 of 2 observations not in a backup'); // saying no means no
     const file = await download(() => button('⬇ Back up').click());
     await button('Yes, I have it').click();
     await expect(page.locator('.backup')).toContainText('Everything is backed up');
 
-    await button('Clear all local observations').click();
-    await expect(page.locator('.backup').last()).toContainText('restore them from your backup');
+    await button('Settings').click();
+    await button('Delete all observations').click();
+    await expect(page.locator('.backup')).toContainText('in your backup file');
     await button('Delete everything').click();
-    await expect(page.locator('.record')).toHaveCount(0);
+    await button('← Back').click();
+    await expect(page.locator('.backup')).toContainText('nothing to back up yet');
     await site.goDark(); // no signal needed
     await restore(file);
     await button('Add 2').click();
-    await expect(page.locator('.record')).toHaveCount(2);
+    await expect(page.locator('.backup')).toContainText('Everything is backed up');
+    await restore(file);
+    await expect(page.locator('.backup')).toContainText('2 observations already here');
+    await button('Close').click();
+    await button('← Home').click();
+    await openRecords(page);
+    await expect(rows()).toHaveCount(2);
+    await openRecord(page, 'With photo');
     await expect(page.getByText('Not backed up', { exact: true })).toHaveCount(0);
     const photo = page.locator('.record .thumb img');
     await photo.scrollIntoViewIfNeeded();
     await expect.poll(() => photo.evaluate(i => i.naturalWidth)).toBe(900);
-
-    await restore(file);
-    await expect(page.locator('.backup')).toContainText('2 observations already here');
-    await button('Close').click();
-    await expect(page.locator('.record')).toHaveCount(2);
   });
 
   test('a different version is kept unless the user replaces it', async () => {
     await add('Original');
-    await button(/Saved Records/).click();
+    await openBackup();
     const file = await download(() => button('⬇ Back up').click());
     await button('Yes, I have it').click();
+    await button('← Home').click();
+    await openRecords(page);
+    await openRecord(page);
     await button('Edit').click();
     await name().fill('Edited later');
     await button('✓ Save changes').click();
-    await button('View field notebook').click();
+    await openSaved(page);
     await expect(page.getByText('Not backed up', { exact: true })).toHaveCount(1);
+    const title = async () => {
+      await button('← Home').click();
+      await openRecords(page);
+      const text = await rows().innerText();
+      await button('← Home').click();
+      await openBackup();
+      return text;
+    };
+    await button('← Records').click();
+    await button('← Home').click();
+    await openBackup();
     await restore(file);
     await expect(page.locator('.backup')).toContainText('1 observation with a different version here');
     await button('Cancel').click();
-    await expect(page.locator('.record h3')).toContainText('Edited later');
+    expect(await title()).toContain('Edited later');
     await restore(file);
     await button('Replace 1 with the backup').click();
-    await expect(page.locator('.record h3')).toContainText('Original');
+    await expect(page.getByText('✓ 1 observation restored.')).toBeVisible();
+    expect(await title()).toContain('Original');
   });
 
   test('wrong and damaged files change nothing they should not', async () => {
     await add('Safe');
-    await button(/Saved Records/).click();
+    await openBackup();
     await restore(zipFile('not a backup'));
     await expect(page.locator('.backup')).toContainText('not an EcoSnap backup file. Nothing was changed.');
     const good = { id: 'g', type: 'animal', species: 'Good', createdAt: '2026-12-01T10:00:00.000Z' };
@@ -253,15 +280,19 @@ test.describe('backup and restore', () => {
     })));
     await expect(page.locator('.backup')).toContainText('1 observation damaged');
     await button('Add 1').click();
-    await expect(page.locator('.record h3')).toHaveText([/Safe/, /Good/]);
+    await expect(page.getByText('✓ 1 observation restored.')).toBeVisible();
+    await button('← Home').click();
+    await openRecords(page);
+    await expect(rows()).toHaveText([/Safe/, /Good/]);
   });
 
-  test('Clear all offers a backup first', async () => {
+  test('Delete all offers a backup first', async () => {
     await add('Fern');
-    await button(/Saved Records/).click();
-    await button('Clear all local observations').click();
-    await download(() => button('Back up first').click());
-    await expect(page.getByText('Did the backup file save?')).toBeVisible();
-    await expect(page.locator('.record')).toHaveCount(1);
+    await button('Settings').click();
+    await button('Delete all observations').click();
+    await button('Back up first').click();
+    await expect(page.locator('.backup')).toContainText('1 of 1 observation not in a backup yet');
+    await button('← Settings').click();
+    await expect(button('Delete all observations')).toBeVisible();
   });
 });

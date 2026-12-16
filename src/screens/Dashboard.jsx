@@ -1,6 +1,5 @@
 import { useState } from 'react';
-import { ShowMap } from '../components/ObservationMap.jsx';
-import SampleData from '../components/SampleData.jsx';
+import { SampleNote, TrySampleData } from '../components/SampleData.jsx';
 import { useRecordsChanged } from '../components/useRecordsChanged.js';
 import { listRecords } from '../lib/db.js';
 import { listDrafts, notBackedUp } from '../lib/extras.js';
@@ -42,7 +41,7 @@ function Bars({ title, rows, open }) {
   );
 }
 
-export default function Dashboard({ back, show }) {
+export default function Dashboard({ home, show }) {
   const [records, setRecords] = useState(null); // null until loaded
   const [unsafe, setUnsafe] = useState(0);
   const [drafts, setDrafts] = useState([]);
@@ -61,28 +60,31 @@ export default function Dashboard({ back, show }) {
   const samples = records?.filter(isSample).length;
   const summary = records && summarize(records);
   const waiting = records && unfinished(records, drafts).count; // the same number as on the home screen
+  const open = (screen, extra) => show(screen, { ...extra, from: 'Dashboard' });
   return (
     <section className="screen">
-      <button className="back" onClick={back}>← Back</button>
+      <button className="back" onClick={home}>← Home</button>
       <h2>Dashboard</h2>
       {problem && <p className="problem">{problem}</p>}
-      {samples > 0 && <SampleData count={samples} />}
-      {summary?.total === 0 && <p className="muted">No observations yet. Your totals and charts will appear here.</p>}
+      {samples > 0 && <SampleNote count={samples} show={show} />}
+      {summary?.total === 0 && <>
+        <p className="muted">No observations yet. Your totals and charts will appear here.</p>
+        <TrySampleData />
+      </>}
       {summary?.total > 0 && <>
         <div className="tiles">
           <Tile count={summary.total} label={summary.total === 1 ? 'observation' : 'observations'} />
           <Tile count={summary.names} label={summary.names === 1 ? 'name' : 'different names'} />
-          <Tile count={waiting} label={waiting === 1 ? 'needs details' : 'need details'} onClick={waiting ? () => show('notebook', { waiting: true }) : undefined} />
-          <Tile count={unsafe} label="not backed up" onClick={unsafe ? () => show('notebook') : undefined} />
+          <Tile count={waiting} label={waiting === 1 ? 'needs details' : 'need details'} onClick={waiting ? () => open('notebook', { pick: 'waiting' }) : undefined} />
+          <Tile count={unsafe} label="not backed up" onClick={unsafe ? () => open('backup') : undefined} />
         </div>
-        <ShowMap records={records} onOpen={id => show('notebook', { at: id })} />
-        <Bars title="By category" open={category => show('notebook', { category })}
+        <button className="card-btn wide" onClick={() => open('notebook', { map: true })}>🗺️ See them on the map<span aria-hidden="true">›</span></button>
+        <Bars title="By category" open={category => open('notebook', { pick: category })}
           rows={summary.categories.map(({ id, icon, name, count }) => ({ id, label: `${icon} ${name}`, count }))} />
         <Bars title="Latest days with observations"
           rows={summary.days.map(({ day, count }) => ({ id: day.getTime(), count, label: day.toLocaleDateString(undefined, { weekday: 'short', month: 'short', day: 'numeric', year: 'numeric' }) }))} />
         {summary.earlierDays > 0 && <p className="muted">And {summary.earlierDays} earlier {summary.earlierDays === 1 ? 'day' : 'days'}.</p>}
       </>}
-      {samples === 0 && <SampleData count={0} />}
     </section>
   );
 }

@@ -1,4 +1,4 @@
-import { expect, launch, makePhoto, offlineReady, openTemplate, readDownload, test, unpackV1 } from './helpers.js';
+import { expect, launch, makePhoto, offlineReady, openRecords, openTemplate, readDownload, test, unpackV1 } from './helpers.js';
 
 const exportFile = async page => {
   const download = page.waitForEvent('download');
@@ -43,8 +43,10 @@ test('a phone with V1 keeps every record after updating, and after going back', 
     await expect(page.locator('#root')).toBeAttached();
     // V1's saved files are replaced by the new version's.
     await expect.poll(() => page.evaluate(async () => (await caches.keys()).join())).toMatch(/^ecosnap-[0-9a-f]{12}$/);
-    await page.getByRole('button', { name: 'Saved Records' }).click();
-    await expect(page.locator('.record')).toHaveCount(5);
+    await openRecords(page);
+    await expect(page.locator('.row')).toHaveCount(5);
+    await page.getByRole('button', { name: '← Home' }).click();
+    await page.getByRole('button', { name: 'Back up & export' }).click();
     expect(await exportFile(page)).toEqual(before);
     expect(site.visits.at(-1).visitorId).toBe(visitor);
   });
@@ -55,8 +57,10 @@ test('a phone with V1 keeps every record after updating, and after going back', 
     await openTemplate(page, 'Animal');
     await page.locator('#name').fill('Saved by new version');
     await page.getByRole('button', { name: 'Save observation' }).click();
-    await page.getByRole('button', { name: 'View field notebook' }).click();
-    await expect(page.locator('.record')).toHaveCount(6);
+    await page.getByRole('button', { name: 'View records' }).click();
+    await expect(page.locator('.row')).toHaveCount(6);
+    await page.getByRole('button', { name: '← Home' }).click();
+    await page.getByRole('button', { name: 'Back up & export' }).click();
     await site.comeBack();
   });
 

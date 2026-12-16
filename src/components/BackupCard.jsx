@@ -6,8 +6,9 @@ import { markBackedUp } from '../lib/extras.js';
 
 const count = (n, word = 'observation') => `${n} ${word}${n === 1 ? '' : 's'}`;
 
+// `total` and `unsafe` count real observations. Samples go in the file too, and it says so.
 // Back up everything to a file, and load a file back. Steps: idle, saved? (after a download), found (before restoring).
-export default function BackupCard({ total, unsafe, onChange, startBackup }) {
+export default function BackupCard({ total, samples, unsafe, onChange }) {
   const [step, setStep] = useState({ name: 'idle' });
   const [message, setMessage] = useState('');
   const picker = useRef(null);
@@ -22,7 +23,6 @@ export default function BackupCard({ total, unsafe, onChange, startBackup }) {
       setMessage('Backup failed: ' + e.message);
     }
   }
-  startBackup.current = backUp;
 
   async function confirmSaved() {
     try {
@@ -69,9 +69,10 @@ export default function BackupCard({ total, unsafe, onChange, startBackup }) {
       {step.name === 'idle' && <>
         {total > 0 && <p><b>{unsafe ? `${unsafe} of ${count(total)} not in a backup yet` : '✓ Everything is backed up'}</b></p>}
         {unsafe > 0 && <p>Only on this device. Back up to a file to keep a copy.</p>}
-        {total > 0 && <p>📊 The file includes a spreadsheet, your photos and voice notes, ready for the lab.</p>}
+        {samples > 0 && <p>{total > 0 ? 'The file also has' : 'There is only sample data. The file has'} {count(samples, 'sample observation')}, marked as sample data. Remove them in Settings before you send real observations to the lab.</p>}
+        {!total && !samples && <p>There is nothing to back up yet. You can load observations from an earlier backup.</p>}
         <div className="card-btns">
-          {total > 0 && <button className="card-btn strong" onClick={backUp}>⬇ Back up</button>}
+          {total + samples > 0 && <button className="card-btn strong" onClick={backUp}>⬇ Back up</button>}
           <button className="card-btn" onClick={() => picker.current.click()}>⬆ Restore from a file</button>
         </div>
       </>}

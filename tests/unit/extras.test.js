@@ -37,3 +37,7 @@ test('the observations database stays at version 1', async () => {
   await saveRecord({ id: 'x', createdAt: '2026-12-01T00:00:00.000Z' });
   expect((await indexedDB.databases()).find(db => db.name === 'EcoSnapFieldNotebook').version).toBe(1);
 });
+
+test('sample observations never count as missing from a backup', async () => {
+  expect(await notBackedUp([{ id: 's', sample: true, createdAt: '2026-12-16T10:00:00.000Z' }])).toEqual([]);
+});

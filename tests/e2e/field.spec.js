@@ -8,7 +8,7 @@ test.beforeEach(async ({ phone, site }) => {
   await page.goto(site.url);
 });
 const button = name => page.getByRole('button', { name, exact: typeof name === 'string' });
-const fieldSwitch = () => page.getByRole('switch', { name: 'Glove mode' });
+const fieldSwitch = () => page.getByRole('switch', { name: 'Gloves' });
 const fieldOn = async () => { await fieldSwitch().click(); await expect(page.locator('html')).toHaveClass(/field/); };
 
 test('the switch changes the screen at once and loses nothing', async () => {
@@ -20,13 +20,12 @@ test('the switch changes the screen at once and loses nothing', async () => {
   await fieldOn();
   await expect(fieldSwitch()).toHaveAttribute('aria-checked', 'true');
   await button(/1 observation needs details/).click();
-  await expect(page.locator('.record.draft')).toContainText('Fern');
-  await button('Continue draft').click();
+  await button(/Fern.*Draft/).click();
   await expect(page.locator('#name')).toHaveValue('Fern');
   await expect(page.getByRole('heading', { name: 'Plant observation' })).toBeVisible();
   await button('← Back').click();
   await fieldSwitch().click();
-  await expect(page.locator('.record.draft')).toContainText('Fern');
+  await expect(button(/Fern.*Draft/)).toBeVisible();
   await button('← Home').click();
   await expect(button(/New Observation/)).toBeVisible();
   await expect(button(/1 observation needs details/)).toBeVisible();
@@ -55,7 +54,7 @@ test('it works when the browser refuses to store the choice', async ({ phone, si
   });
   await launch(page, site);
   await fieldOn();
-  await button(/Saved Records/).click();
+  await button(/^Records/).click();
   await button('← Home').click();
   await expect(button(/Quick Capture/)).toBeVisible();
   expect(errors).toEqual([]);
@@ -66,9 +65,9 @@ test('the home screen has the same options in both modes', async () => {
   const options = () => page.locator('.menu .menu-btn').allInnerTexts();
   await expect(page.getByText('✓ Ready for offline')).toBeVisible(); // by then the offline button is gone
   const normal = await options();
-  expect(normal.join()).toMatch(/Quick Capture.*New Observation.*Saved Records.*Dashboard.*Share EcoSnap/s);
+  expect(normal.join()).toMatch(/Quick Capture.*New Observation.*Records.*Dashboard.*Back up & export/s);
   await fieldOn();
   expect(await options()).toEqual(normal);
   const heights = await page.locator('.menu .menu-btn').evaluateAll(all => all.map(el => Math.round(el.getBoundingClientRect().height)));
-  expect(new Set(heights).size).toBe(1); // Share is a link, the others are buttons
+  expect(new Set(heights).size).toBe(1);
 });
