@@ -51,7 +51,7 @@ test('Fungi and Amphibian are rows in the observations spreadsheet', () => {
     record({ id: 'b', type: 'amphibian', details: { 'Life stage': 'Adult', Habitat: 'Pond edge', 'Seen or heard': 'Heard' } }),
   );
   expect(fungus).toMatchObject({ ecosnapTemplate: 'Fungi', growingOn: 'Dead wood', nearbyTree: 'Kapok', specimenKept: 'Yes', lifeStage: '' });
-  expect(frog).toMatchObject({ ecosnapTemplate: 'Amphibian', lifeStage: 'Adult', habitat: 'Pond edge', seenOrHeard: 'Heard' });
+  expect(frog).toMatchObject({ ecosnapTemplate: 'Animal', animalType: 'Amphibian', lifeStage: 'Adult', habitat: 'Pond edge', seenOrHeard: 'Heard' });
 });
 
 test('times show the local hour and stay exact', () => {
@@ -92,6 +92,18 @@ test('Carbon Cycle has its own spreadsheet, and empty ones are left out', () => 
   expect(Object.keys(sheets)).toEqual(['carbon-cycle.csv']);
   expect(read(sheets['carbon-cycle.csv'])[0]).toMatchObject({ name: 'Log', carbonSource: 'Wood', environmentalImpact: '' });
   expect(makeSpreadsheets([])).toEqual({});
+});
+
+test('a reptile from V1 keeps its Movement column', () => {
+  expect(sightings(record({ type: 'reptile', details: { 'Skin pattern': '', Habitat: '', Movement: 'Climbing' } }))[0])
+    .toMatchObject({ ecosnapTemplate: 'Animal', animalType: 'Reptile', movement: 'Climbing' });
+});
+
+test('Forest Disturbance is only in its own spreadsheet', () => {
+  const sheets = makeSpreadsheets([record(), record({ id: 'b', type: 'disturbance', species: 'Clearing', details: { 'Disturbance type': 'Burned' } })]);
+  expect(Object.keys(sheets)).toEqual(['observations.csv', 'forest-disturbance.csv']);
+  expect(sheets['observations.csv']).not.toContain('Clearing');
+  expect(read(sheets['forest-disturbance.csv'])).toMatchObject([{ id: 'b', name: 'Clearing', disturbanceType: 'Burned', areaAffected: '', stage: '' }]);
 });
 
 test('in a backup, the rows name files that are there, and restoring still works', async () => {

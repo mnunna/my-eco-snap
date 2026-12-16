@@ -14,10 +14,9 @@ const openNotebook = () => openSaved(page);
 for (const [name, fields] of Object.entries({
   Plant: ['Leaf shape', 'Leaf color', 'Plant height'],
   Animal: ['Animal type', 'Behavior', 'Habitat'],
-  Reptile: ['Skin pattern', 'Habitat', 'Movement'],
   Fungi: ['Growing on', 'Nearby tree', 'Specimen kept'],
-  Amphibian: ['Life stage', 'Habitat', 'Seen or heard'],
   'Carbon Cycle': ['Observation type', 'Carbon source', 'Environmental impact'],
+  'Forest Disturbance': ['Disturbance type', 'Area affected', 'Stage'],
 })) {
   test(`${name}: every field is saved and shown`, async () => {
     await openTemplate(page, name);
@@ -120,7 +119,7 @@ test('GPS is attached and fills an empty location', async () => {
   await page.evaluate(() => {
     navigator.geolocation.getCurrentPosition = ok => ok({ coords: { latitude: -3.1, longitude: -60.02, accuracy: 9, altitude: null }, timestamp: Date.now() });
   });
-  await openTemplate(page, 'Reptile');
+  await openTemplate(page, 'Animal');
   await page.getByRole('button', { name: 'GPS', exact: true }).click();
   await expect(page.locator('.gps-out')).toContainText('-3.100000, -60.020000 (±9 m)');
   await expect(page.locator('#loc')).toHaveValue('GPS -3.10000, -60.02000');
@@ -132,7 +131,7 @@ test('GPS is attached and fills an empty location', async () => {
 
 test('refused GPS is explained and saving still works', async () => {
   await page.evaluate(() => { navigator.geolocation.getCurrentPosition = (ok, fail) => fail({ code: 1, message: 'denied' }); });
-  await openTemplate(page, 'Reptile');
+  await openTemplate(page, 'Animal');
   await page.getByRole('button', { name: 'GPS', exact: true }).click();
   await expect(page.locator('.gps-out')).toContainText('Location permission denied');
   await page.locator('#name').fill('Iguana');
@@ -178,7 +177,7 @@ test('works with no signal: open, save, read, export and share', async ({ site }
   await site.goDark();
 
   await launch(page, site);
-  await openTemplate(page, 'Reptile');
+  await openTemplate(page, 'Animal');
   await page.locator('#name').fill('Offline gecko');
   expect(await page.evaluate(() => fetch('/img/rainforest.jpg').then(r => r.ok))).toBe(true); // the photo is saved for offline too
   await save();

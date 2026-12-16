@@ -64,7 +64,7 @@ test.describe('drafts', () => {
   });
 
   test('reloading brings the form back', async () => {
-    await openTemplate(page, 'Reptile');
+    await openTemplate(page, 'Animal');
     await name().fill('Gecko');
     await page.waitForTimeout(1000);
     await page.reload();

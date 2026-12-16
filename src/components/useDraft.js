@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { deleteDraft, draftKey, loadDraft, saveDraft } from '../lib/extras.js';
 import { isUnchanged } from '../lib/records.js';
+import { withAnimalType } from '../lib/templates.js';
 
 const WAIT = 400; // milliseconds after the last change
 
@@ -57,7 +58,7 @@ export function useDraft(type, recordId, start) {
       if (stored) {
         const { name, location, details, count = null, notes, gps, gpsRemoved, photos, audio } = stored;
         // A position can be added to the saved record after this draft was written.
-        box.draft = { name, location, details, count, notes, gps: gps || (gpsRemoved ? null : box.start.gps), gpsRemoved, photos, audio };
+        box.draft = { name, location, details: withAnimalType(stored.type, details), count, notes, gps: gps || (gpsRemoved ? null : box.start.gps), gpsRemoved, photos, audio };
         box.media = { photos, audio };
       } else {
         box.draft = box.start;

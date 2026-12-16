@@ -1,6 +1,6 @@
 import { needsDetails } from '../lib/records.js';
 import { shortName } from '../lib/sample.js';
-import { templates } from '../lib/templates.js';
+import { iconOf, templateOf } from '../lib/templates.js';
 import Icon from './Icon.jsx';
 import { captureIcon } from './RecordCard.jsx';
 import { useBlobUrl } from './useBlobUrl.js';
@@ -26,7 +26,7 @@ function Row({ id, picture, title, about, tag, onOpen }) {
 
 // One observation in the list. Tapping it opens everything about it.
 export function RecordRow({ record, hasDraft, onOpen }) {
-  const icon = templates[record.type]?.icon || (record.type ? '🌿' : captureIcon(record));
+  const icon = iconOf(record) || (record.type ? '🌿' : captureIcon(record));
   return (
     <Row id={'record-' + record.id} title={shortName(record) || 'Quick Capture'} onOpen={onOpen}
       picture={record.photos?.length ? <Thumb photo={record.photos[0]} /> : <span className="row-pic" aria-hidden="true">{icon}</span>}
@@ -37,9 +37,8 @@ export function RecordRow({ record, hasDraft, onOpen }) {
 
 // A new observation that was started but not saved yet.
 export function DraftRow({ draft, onOpen }) {
-  const template = templates[draft.type];
   return (
-    <Row title={draft.name.trim() || `${template?.name} observation`} tag="Draft, not saved yet" onOpen={onOpen}
-      picture={<span className="row-pic" aria-hidden="true">{template?.icon}</span>} />
+    <Row title={draft.name.trim() || `${templateOf(draft.type)?.name} observation`} tag="Draft, not saved yet" onOpen={onOpen}
+      picture={<span className="row-pic" aria-hidden="true">{iconOf(draft)}</span>} />
   );
 }

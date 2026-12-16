@@ -52,11 +52,11 @@ const SAMPLES = [
   },
   {
     type: 'reptile', species: 'Green iguana', daysAgo: 2, count: 1, location: 'River bank, sunny branch', gps: [9.1523, -79.7331, 5],
-    details: { 'Skin pattern': 'Green with dark bands on the tail', Habitat: 'Branch above the water', Movement: 'Still' },
+    details: { 'Skin pattern': 'Green with dark bands on the tail', Habitat: 'Branch above the water', Behavior: 'Resting' },
     notes: 'About one meter long with its tail. It stayed while we walked past.',
   },
   // Not finished, so that the completeness check has something to say. No position, no count.
-  { type: 'reptile', species: 'Anole', daysAgo: 4, location: 'Field station wall', details: { Movement: 'Climbing' } },
+  { type: 'reptile', species: 'Anole', daysAgo: 4, location: 'Field station wall', details: { Behavior: 'Moving' } },
   {
     type: 'plant', species: 'Heliconia', daysAgo: 6, count: 3, location: 'Wet ground near the stream', gps: [9.1533, -79.7349, 10],
     details: { 'Leaf shape': 'Long', 'Leaf color': 'Bright green', 'Plant height': 'About 2 m' },
@@ -76,6 +76,11 @@ const SAMPLES = [
     type: 'carbon', species: 'Leaf litter layer', daysAgo: 15, location: 'Forest floor plot A', gps: [9.1552, -79.7358, 9],
     details: { 'Observation type': 'Soil', 'Carbon source': 'Fallen leaves', 'Environmental impact': 'Returns carbon and nutrients to the soil' },
     notes: 'About 4 cm deep. The lower leaves are already breaking down.',
+  },
+  {
+    type: 'disturbance', species: 'Gap left by a fallen kapok', daysAgo: 3, location: 'Ridge trail, marker 7', gps: [9.1558, -79.7363, 11],
+    details: { 'Disturbance type': 'Storm damage', 'Area affected': 'About a tennis court', Stage: 'Regrowing' },
+    notes: 'The fall took smaller trees with it. Seedlings are already growing in the light.',
   },
 ];
 

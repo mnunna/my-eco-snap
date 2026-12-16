@@ -5,7 +5,7 @@ import { makeBackup, readBackup } from '../../src/lib/backup.js';
 import { recordToDraft, updateRecord } from '../../src/lib/records.js';
 import { isSample, sampleRecords } from '../../src/lib/sample.js';
 import { summarize } from '../../src/lib/summary.js';
-import { templates } from '../../src/lib/templates.js';
+import { questionsFor } from '../../src/lib/templates.js';
 
 const now = new Date(2026, 11, 14, 12);
 const blob = type => new Blob(['x'], { type });
@@ -26,7 +26,7 @@ test('every sample is marked, has its own ID, is not in the future and uses real
   for (const { type, species, details, createdAt } of samples) {
     expect(species === '' || species.startsWith('Sample: ')).toBe(true);
     expect(new Date(createdAt) <= now).toBe(true);
-    for (const field of Object.keys(details)) expect(templates[type].details).toContain(field);
+    if (type) for (const field of Object.keys(details)) expect(questionsFor(type)).toContain(field);
   }
 });
 

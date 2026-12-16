@@ -12,7 +12,7 @@ const search = () => page.getByRole('searchbox');
 test('search and filters work together, and Back returns to the same place', async () => {
   await openRecords(page);
   await button(/Try sample data/).click();
-  await expect(rows()).toHaveCount(14);
+  await expect(rows()).toHaveCount(15);
   await search().fill('STREAM heliconia'); // every word, anywhere
   await expect(rows()).toHaveCount(1);
   await search().fill('zzz');
@@ -28,7 +28,7 @@ test('search and filters work together, and Back returns to the same place', asy
   await expect(rows()).toHaveCount(2);
 
   await search().fill('');
-  await button('All 14').click();
+  await button('All 15').click();
   await openRecord(page, 'Leaf litter layer'); // the last one
   await page.goBack();
   await expect(rows().last()).toBeFocused();
