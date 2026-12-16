@@ -18,7 +18,7 @@ function Tile({ count, label, onClick }) {
   );
 }
 
-// Horizontal bars that start at zero, each with its number. `open` makes a bar a button. `part` marks a part of the row above.
+// Horizontal bars that start at zero, each with its number. `open` makes a bar a button. `part` marks a part of the row above: only its number, so it doesn't look like a category of its own.
 function Bars({ title, rows, open }) {
   const longest = Math.max(...rows.map(row => row.count));
   return (
@@ -31,7 +31,7 @@ function Bars({ title, rows, open }) {
             <li key={id} className={part ? 'part' : undefined}>
               <Row className="bar-row" onClick={open && count ? () => open(id) : undefined}>
                 <span className="bar-text"><span>{label}</span> <b>{count}{open && count ? ' ›' : ''}</b></span>
-                <span className="bar" style={{ width: `${100 * count / longest}%` }} aria-hidden="true" />
+                {!part && <span className="bar" style={{ width: `${100 * count / longest}%` }} aria-hidden="true" />}
               </Row>
             </li>
           );

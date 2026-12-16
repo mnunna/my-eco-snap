@@ -36,7 +36,9 @@ test('totals, bars and categories, with no signal', async ({ site }) => {
   await expect(button(/Fungi/)).toHaveCount(0); // nothing to open
   await expect(button(/Animal/)).toContainText('1'); // the reptile is an animal
   const width = async name => (await page.locator('.bar-row', { hasText: name }).locator('.bar').boundingBox())?.width ?? 0;
-  expect(await width('Plant')).toBeCloseTo(2 * await width('Reptile'), 0);
+  expect(await width('Plant')).toBeCloseTo(2 * await width('Animal'), 0);
+  await expect(page.locator('.part')).toHaveText([/Reptile\s*1/]); // a type of animal: only its number, below Animal
+  await expect(page.locator('.part .bar')).toHaveCount(0);
 
   await button(/Reptile/).click();
   await expect(button(/Reptile/)).toHaveAttribute('aria-pressed', 'true');
