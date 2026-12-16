@@ -1,4 +1,4 @@
-import { expect, openTemplate, test } from './helpers.js';
+import { expect, openSaved, openTemplate, test } from './helpers.js';
 
 let page;
 test.beforeEach(async ({ phone, site }) => {
@@ -31,7 +31,7 @@ test('answers can be tapped, changed, cleared or typed', async () => {
   await button('Bird').click();
   await page.locator('#name').fill('Hummingbird');
   await save();
-  await button('View field notebook').click();
+  await openSaved(page);
   await expect(page.locator('.record')).toContainText('Animal type: Bird');
   await expect(page.locator('.record')).toContainText('Behavior: Feeding on nectar');
 });
@@ -50,14 +50,14 @@ test('a count starts empty, survives leaving the form, and can be cleared later'
   await expect(count).toHaveValue('2');
   await count.fill('15');
   await save();
-  await button('View field notebook').click();
+  await openSaved(page);
   await expect(page.locator('.record')).toContainText('Count: 15');
   await button('Edit').click();
   await expect(count).toHaveValue('15');
   await count.fill('');
   await button('✓ Save changes').click();
-  await button('View field notebook').click();
-  await expect(page.locator('.record h3')).toContainText('Toucan');
+  await openSaved(page);
+  await expect(page.locator('.record h2')).toContainText('Toucan');
   await expect(page.locator('.record')).not.toContainText('Count');
 });
 
@@ -67,7 +67,7 @@ test('a frog that was heard needs only taps and a name, with no signal', async (
   for (const answer of ['Adult', 'Pond edge', 'Heard']) await button(answer).click();
   await page.locator('#name').fill('Glass frog');
   await save();
-  await button('View field notebook').click();
+  await openSaved(page);
   for (const text of ['🐸 Glass frog', 'Life stage: Adult', 'Habitat: Pond edge', 'Seen or heard: Heard']) await expect(page.locator('.record')).toContainText(text);
 });
 
@@ -84,7 +84,7 @@ test('a new observation is saved first and gets its position by itself', async (
   await save();
   await expect(page.getByText('Observation saved!')).toBeVisible();
   await expect(page.locator('.gps-out')).toContainText('Finding your location');
-  await button('View field notebook').click();
+  await openSaved(page);
   await found();
   await expect(page.locator('.gps-line')).toContainText('±9 m');
   await expect(page.locator('.record')).not.toContainText('Edited'); // the user did not change anything
@@ -119,7 +119,7 @@ test('a draft from earlier gets a position only when asked, and editing never lo
   await save();
   await expect(page.getByText('No position.')).toBeVisible();
   expect(await searches()).toBe(0);
-  await button('View field notebook').click();
+  await openSaved(page);
   await button('Edit').click();
   await page.locator('#notes').fill('Tall');
   await button('✓ Save changes').click();

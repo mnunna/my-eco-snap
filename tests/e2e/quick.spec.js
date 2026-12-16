@@ -1,4 +1,4 @@
-import { expect, makePhoto, openTemplate, test } from './helpers.js';
+import { expect, makePhoto, openRecord, openRecords, openSaved, openTemplate, test } from './helpers.js';
 
 let page, photo, dialogs;
 test.beforeEach(async ({ phone, site }) => {
@@ -43,18 +43,21 @@ test('capture with no signal, then fill in the details of the same record', asyn
   await expect(page.locator('.gps-out')).toContainText('-3.100000, -60.020000');
   await button('Add details later').click();
   await waiting().click();
-  await expect(page.locator('.record')).toHaveCount(1);
+  await expect(page.locator('.row')).toHaveCount(1);
+  await openRecord(page);
   await expect(page.locator('.record')).not.toContainText('No position');
   await button('Add details').click();
   await button(/Animal observation/).click();
   await page.locator('#name').fill('Morpho');
   await button('✓ Save changes').click();
   await button('Back to home').click();
-  await expect(button(/Saved Records/)).toBeVisible();
+  await expect(button(/^Records/)).toBeVisible();
   await expect(waiting()).toHaveCount(0);
-  await button(/Saved Records/).click();
-  await expect(page.locator('.record')).toHaveCount(1);
-  await expect(page.locator('.record h3')).toContainText('Morpho');
+  await openRecords(page);
+  await expect(page.locator('.row')).toHaveCount(1);
+  await expect(page.getByText('Needs details')).toHaveCount(0);
+  await openRecord(page);
+  await expect(page.locator('.record h2')).toContainText('Morpho');
   await expect(page.locator('.record .thumb img')).toHaveCount(1);
   await expect(page.locator('.record .gps-line')).toContainText('±9 m');
   await expect(page.getByText('Needs details')).toHaveCount(0);
@@ -66,10 +69,12 @@ test('refused position is marked, and can be tried again', async () => {
   await expect(page.locator('.gps-out')).toContainText('Location permission denied');
   await button('Add details later').click();
   await waiting().click();
+  await openRecord(page);
   await expect(page.locator('.record')).toContainText('No position');
+  await page.goBack(); // the list
   await page.goBack(); // home
   await page.goForward();
-  await expect(page.locator('.record')).toHaveCount(1);
+  await expect(page.locator('.row')).toHaveCount(1);
 });
 
 test('trying again adds the position', async () => {
@@ -88,7 +93,7 @@ test('a position that arrives while the form is open is kept', async () => {
   await page.locator('#name').fill('Fern');
   await gps('ok');
   await button('✓ Save changes').click();
-  await button('View field notebook').click();
+  await openSaved(page);
   await expect(page.locator('.record .gps-line')).toContainText('±9 m');
 });
 
@@ -104,8 +109,8 @@ test('a position that arrives after leaving unsaved details is kept', async () =
   await expect(page.locator('.gps-out')).toContainText('±9 m');
   await button('Remove').click(); // removing it on purpose still works
   await button('✓ Save changes').click();
-  await button('View field notebook').click();
-  await expect(page.locator('.record h3')).toContainText('Fern');
+  await openSaved(page);
+  await expect(page.locator('.record h2')).toContainText('Fern');
   await expect(page.locator('.gps-line')).toHaveCount(0);
 });
 
@@ -123,10 +128,9 @@ test('details without a name are saved, and still marked', async () => {
   await button('← Back').click();
   await button('← Home').click();
   await waiting().click();
+  await openRecord(page);
   await expect(page.locator('.record')).toContainText('Leaf color: Green');
   await expect(page.locator('.record')).toContainText('Needs details');
-  await button('Show all observations').click();
-  await expect(page.locator('.backup')).toBeVisible();
 });
 
 test('a normal observation still needs a name', async () => {
@@ -145,7 +149,7 @@ test('leaving while recording keeps the voice note, also in the form', async ({ 
   await expect(page.locator('.clip')).toHaveCount(1);
   await page.locator('#name').fill('Fern');
   await button('✓ Save changes').click();
-  await button('View field notebook').click();
+  await openSaved(page);
   await expect(page.locator('.record .clip')).toHaveCount(1);
 });
 

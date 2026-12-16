@@ -1,5 +1,5 @@
 import { mkdirSync } from 'node:fs';
-import { expect, fakeMapImages, launch, makePhoto, test } from './helpers.js';
+import { expect, fakeMapImages, launch, makePhoto, openRecord, openRecords, test } from './helpers.js';
 
 // Visits every screen and measures it, in normal mode and in Glove Mode.
 // For screenshots to look at: SCREENSHOTS=some-folder npx playwright test looks
@@ -19,7 +19,8 @@ function inspect({ minimum, textBoxes, contrast }) {
   }
   controls.forEach((a, i) => controls.slice(i + 1).forEach(b => {
     if (a.contains(b) || b.contains(a)) return;
-    if (a.closest('header') !== b.closest('header')) return; // the header stays on top while the page scrolls under it
+    const fixed = el => el.closest('header, .save-bar'); // these stay in view while the page scrolls under them
+    if (fixed(a) !== fixed(b)) return;
     const [p, q] = [a.getBoundingClientRect(), b.getBoundingClientRect()];
     const across = Math.min(p.right, q.right) - Math.max(p.left, q.left);
     const down = Math.min(p.bottom, q.bottom) - Math.max(p.top, q.top);
@@ -28,10 +29,10 @@ function inspect({ minimum, textBoxes, contrast }) {
   // The shell hides what sticks out, so look at each element as well as the page.
   const screen = document.documentElement.clientWidth;
   if (document.documentElement.scrollWidth > screen) problems.push('the page scrolls sideways');
-  for (const el of document.querySelectorAll('button, a, p, h2, h3, label, input, textarea, .tag, .status')) {
+  for (const el of document.querySelectorAll('button, a, p, small, h2, h3, label, input, textarea, .tag, .status')) {
     if (visible(el) && !el.closest('.sr-only')) {
       const box = el.getBoundingClientRect();
-      if (box.right > screen + 1 || box.left < -1) problems.push(`${name(el)} sticks out of the screen`);
+      if (!el.closest('.chips') && (box.right > screen + 1 || box.left < -1)) problems.push(`${name(el)} sticks out of the screen`);
       if (el.matches('button, .j-label, .status') && el.scrollWidth > el.clientWidth + 1) problems.push(`${name(el)} is cut off`);
     }
   }
@@ -94,23 +95,27 @@ async function fillNotebook(page) {
 
 async function tour(page, site, look) {
   const button = name => page.getByRole('button', { name, exact: typeof name === 'string' });
-  const openNotebook = () => button(/Saved Records/).click();
+  const rows = page.locator('.row');
   await look('home, empty');
-  await openNotebook();
-  await look('notebook, empty');
+  await openRecords(page);
+  await look('records, empty');
   await button('← Home').click();
   await fillNotebook(page);
-  await openNotebook();
-  await expect(page.locator('.record')).toHaveCount(TYPES.length + 1);
-  for (const line of await page.locator('summary').all()) await line.click();
-  await look('notebook');
-  await button('📊 Dashboard').click();
-  await expect(page.locator('.bars')).toHaveCount(2);
-  await look('dashboard');
+  await openRecords(page);
+  await expect(rows).toHaveCount(TYPES.length + 1);
+  await look('records');
+  await page.getByRole('searchbox').fill('nothing like this');
+  await look('records, no match');
+  await page.getByRole('searchbox').fill('');
+  await button('Settings').click();
+  await look('settings');
   await button('Load sample data').click();
-  await expect(page.getByText('Sample data is loaded')).toBeVisible();
-  await look('dashboard with sample data');
-  await button(/Show map/).click();
+  await expect(button('Remove sample data')).toBeVisible();
+  await look('settings with sample data');
+  await button('← Back').click();
+  await expect(rows).toHaveCount(TYPES.length + 1 + 14);
+  await look('records with sample data');
+  await button('Map').click();
   await expect(page.locator('.pin')).toHaveCount(TYPES.length + 12);
   await page.locator('.pin').last().click();
   await expect(page.locator('.map-pick')).toBeVisible();
@@ -120,29 +125,37 @@ async function tour(page, site, look) {
   await button(/Map background/).click();
   await look('map without background');
   await button(/Map background/).click();
-  await button(/Hide map/).click();
-  await button('← Back').click();
-  await expect(page.locator('.record')).toHaveCount(TYPES.length + 1 + 14);
-  await look('notebook with sample data');
-  await button('📊 Dashboard').click();
+  await button('← Home').click();
+  await button(/Dashboard/).click();
+  await expect(page.locator('.bars')).toHaveCount(2);
+  await look('dashboard with sample data');
+  await button('Manage').click();
   await button('Remove sample data').click();
   await expect(button('Load sample data')).toBeVisible();
+  await button('Delete all observations').click();
+  await look('delete all');
+  await button('Cancel').click();
+  await button('← Back').click();
+  await look('dashboard');
   await button(/Reptile/).click();
-  await expect(page.locator('.record')).toHaveCount(1);
+  await expect(rows).toHaveCount(1);
   await look('one category');
-  await button('← Back').click();
-  await button('← Back').click();
-  await expect(page.locator('.record')).toHaveCount(TYPES.length + 1);
+  await button('← Dashboard').click();
+  await button('← Home').click();
+  await button(/Back up & export/).click();
+  await look('back up');
   const download = page.waitForEvent('download');
   await button('⬇ Back up').click();
   await download;
   await look('after a backup');
   await button('No').click();
-  await button('Clear all local observations').click();
-  await look('clear all');
-  await button('Cancel').click();
+  await button('← Home').click();
+  await openRecords(page);
   for (const type of TYPES) {
-    await page.locator('.record', { hasText: 'Name of ' + type }).getByRole('button', { name: 'Edit' }).click();
+    await openRecord(page, 'Name of ' + type);
+    await page.locator('summary').click();
+    await look('record ' + type);
+    await button('Edit').click();
     await expect(page.locator('.rm')).toHaveCount(2);
     await look('form ' + type);
     if (type === 'plant') {
@@ -152,13 +165,15 @@ async function tour(page, site, look) {
       await look('form with changes');
     }
     await button('← Back').click();
-    await expect(page.getByText('Name of ' + type)).toBeVisible();
+    await button('← Records').click();
+    await expect(rows).toHaveCount(TYPES.length + 1);
   }
   await button('← Home').click();
   await expect(page.locator('.draft-btn')).toHaveCount(1);
   await look('home, work waiting');
-  await page.getByRole('button', { name: /2 observations need details/ }).click();
+  await button(/2 observations need details/).click();
   await look('needs details');
+  await openRecord(page, 'Quick Capture');
   await button('Add details').click();
   await look('template list');
   await button(/Plant observation/).click();
@@ -166,8 +181,9 @@ async function tour(page, site, look) {
   await expect(page.getByText('Changes saved!')).toBeVisible();
   await look('saved');
   await button('Back to home').click();
-  await button('New Observation').click();
+  await button(/New Observation/).click();
   await button(/Animal observation/).click();
+  await look('form, empty');
   await page.locator('#name').fill('Toucan');
   await button('✓ Save observation').click();
   await expect(page.getByText('No position.')).toBeVisible();
@@ -200,7 +216,7 @@ for (const { mode, ...rules } of modes) {
       });
       await fakeMapImages(phone, site);
       await launch(page, site);
-      if (mode === 'field') await page.getByRole('switch', { name: 'Glove mode' }).click();
+      if (mode === 'field') await page.getByRole('switch', { name: 'Gloves' }).click();
       const all = [];
       const look = async screen => {
         all.push(...(await page.evaluate(inspect, rules)).map(problem => `${screen}: ${problem}`));

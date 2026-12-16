@@ -18,7 +18,7 @@ const saveButton = () => homeButton('Save for offline');
 // Act out a phone where EcoSnap's saved files are gone, then let the home screen notice.
 async function forgetFiles() {
   await page.evaluate(async () => { for (const key of await caches.keys()) await caches.delete(key); });
-  await homeButton('Saved Records').click();
+  await homeButton(/^Records/).click();
   await homeButton('← Home').click();
 }
 
@@ -55,7 +55,7 @@ test('progress is shown, and leaving the screen does not stop the download', asy
   site.stalled = true;
   await saveButton().click();
   await expect(page.getByRole('progressbar')).toBeVisible();
-  await homeButton('Saved Records').click();
+  await homeButton(/^Records/).click();
   site.resume();
   await homeButton('← Home').click();
   await expect(ready()).toBeVisible();
@@ -75,7 +75,7 @@ test('a download that fails says why, and trying again works', async ({ site }) 
 
 test('saved files alone are not called ready if nothing can open them', async ({ site }) => {
   await page.evaluate(async () => { await (await navigator.serviceWorker.getRegistration()).unregister(); });
-  await homeButton('Saved Records').click();
+  await homeButton(/^Records/).click();
   await homeButton('← Home').click();
   await saveButton().click(); // also starts the service worker again
   await expect(ready()).toBeVisible();
@@ -127,7 +127,7 @@ test('a draft can be continued after reopening with no internet', async ({ site 
   await site.goDark();
   await launch(page, site);
   await homeButton(/1 observation needs details/).click();
-  await homeButton('Continue draft').click();
+  await homeButton(/Half a frog/).click();
   await expect(page.locator('#name')).toHaveValue('Half a frog');
 });
 
@@ -166,8 +166,8 @@ for (const [name, unpack] of [['V1', unpackV1], ['an earlier build', olderVersio
       await launch(page, site);
       await expect.poll(cacheNames).not.toContain(before); // the update has finished
       await homeButton('Dashboard').click();
-      await homeButton('Load sample data').click();
-      await expect(page.getByText('Sample data is loaded')).toBeVisible();
+      await homeButton(/Try sample data/).click();
+      await expect(page.getByText('Includes 14 sample observations')).toBeVisible();
       await page.goBack();
       await expect(homeButton('New Observation')).toBeVisible();
       await page.waitForTimeout(1000); // the old answer stays on screen until the new check ends

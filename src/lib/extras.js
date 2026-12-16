@@ -57,6 +57,9 @@ export const deleteDraft = key => inOrder(() =>
     store('draftMedia').delete(key);
   }));
 
+// The unsaved changes of these records go with them.
+export const deleteEdits = records => Promise.all(records.map(record => deleteDraft(draftKey(record.type, record.id))));
+
 export async function loadDraft(key) {
   await settled();
   const draft = await run('drafts', 'readonly', store => store('drafts').get(key));
@@ -79,8 +82,9 @@ export const markBackedUp = records =>
     for (const record of records) store('backups').put({ id: record.id, version: versionOf(record) });
   });
 
+// Sample observations are left out: nobody has to keep those safe.
 export async function notBackedUp(records) {
   const rows = await run('backups', 'readonly', store => store('backups').getAll());
   const versions = new Map(rows.map(row => [row.id, row.version]));
-  return records.filter(record => versions.get(record.id) !== versionOf(record));
+  return records.filter(record => !record.sample && versions.get(record.id) !== versionOf(record));
 }

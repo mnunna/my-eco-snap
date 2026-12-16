@@ -148,44 +148,47 @@ function Form({ type, record, focus, online, back, replace }) {
       <button className="back" onClick={back}>← Back</button>
       {record && <p className="notice">Editing an observation from {new Date(record.createdAt).toLocaleString()}</p>}
       {form.continued && <p className="notice">Your unsaved {record ? 'changes are' : 'draft is'} back.</p>}
-      <form className={'journal j-' + type} noValidate onSubmit={save}>
-        <h2 className="form-title"><span className="form-icon" aria-hidden="true">{template.icon}</span>{template.name} observation</h2>
-        <div className="card j-fields">
-          <Row icon="tag" label={NAME_FIELD} id="name" invalid={nameMissing}>
-            <input id="name" ref={nameInput} maxLength={120} autoComplete="off" value={draft.name}
-              onChange={e => { update({ name: e.target.value }); setNameMissing(false); }} />
-          </Row>
-          <Row icon="pin" label={locationLabel(type)} id="loc">
-            <input id="loc" maxLength={160} autoComplete="off" value={draft.location}
-              onChange={e => update({ location: e.target.value })} />
-          </Row>
-          {template.details.map((field, i) => {
-            const options = choicesFor(type, field);
-            const value = draft.details[field] || '';
-            const change = text => update(old => ({ details: { ...old.details, [field]: text } }));
-            return (
-              <Fragment key={field}>
-                <Row icon={fieldIcon(field)} label={field} id={'detail' + i}>
-                  <input id={'detail' + i} maxLength={160} autoComplete="off" value={value} onChange={e => change(e.target.value)} />
-                </Row>
-                {options && <Choices field={field} options={options} value={value} onChange={change} />}
-              </Fragment>
-            );
-          })}
-          {hasCount(type) && <Count value={draft.count} onChange={count => update({ count })} />}
+      <form className={'j-' + type} noValidate onSubmit={save}>
+        <div className="journal">
+          <h2 className="form-title"><span className="form-icon" aria-hidden="true">{template.icon}</span>{template.name} observation</h2>
+          <FieldTools draft={draft} voice={voice} gpsMessage={gpsMessage} online={online}
+            onPhotos={addPhotos} onGps={addGps}
+            onRemoveGps={() => update({ gps: null, gpsRemoved: true })}
+            onRemovePhoto={photo => update(old => ({ photos: old.photos.filter(p => p !== photo) }))}
+            onRemoveClip={clip => update(old => ({ audio: old.audio.filter(c => c !== clip) }))} />
+          <div className="card j-fields">
+            <Row icon="tag" label={NAME_FIELD} id="name" invalid={nameMissing}>
+              <input id="name" ref={nameInput} maxLength={120} autoComplete="off" value={draft.name}
+                onChange={e => { update({ name: e.target.value }); setNameMissing(false); }} />
+            </Row>
+            <Row icon="pin" label={locationLabel(type)} id="loc">
+              <input id="loc" maxLength={160} autoComplete="off" value={draft.location}
+                onChange={e => update({ location: e.target.value })} />
+            </Row>
+            {template.details.map((field, i) => {
+              const options = choicesFor(type, field);
+              const value = draft.details[field] || '';
+              const change = text => update(old => ({ details: { ...old.details, [field]: text } }));
+              return (
+                <Fragment key={field}>
+                  <Row icon={fieldIcon(field)} label={field} id={'detail' + i}>
+                    <input id={'detail' + i} maxLength={160} autoComplete="off" value={value} onChange={e => change(e.target.value)} />
+                  </Row>
+                  {options && <Choices field={field} options={options} value={value} onChange={change} />}
+                </Fragment>
+              );
+            })}
+            {hasCount(type) && <Count value={draft.count} onChange={count => update({ count })} />}
+          </div>
+          <div className="card j-notes">
+            <label htmlFor="notes" className="j-label"><Icon name="notes" /><span>Field notes</span></label>
+            <textarea id="notes" rows="6" maxLength={4000} placeholder="What did you observe?" value={draft.notes}
+              onChange={e => update({ notes: e.target.value })} />
+          </div>
+          {/* An empty form needs no list of everything that is missing. */}
+          {(record || unsaved) && <FormCompleteness score={completeness(type, draft)} onPick={goTo} />}
         </div>
-        <FieldTools draft={draft} voice={voice} gpsMessage={gpsMessage} online={online}
-          onPhotos={addPhotos} onGps={addGps}
-          onRemoveGps={() => update({ gps: null, gpsRemoved: true })}
-          onRemovePhoto={photo => update(old => ({ photos: old.photos.filter(p => p !== photo) }))}
-          onRemoveClip={clip => update(old => ({ audio: old.audio.filter(c => c !== clip) }))} />
-        <div className="card j-notes">
-          <label htmlFor="notes" className="j-label"><Icon name="notes" /><span>Field notes</span></label>
-          <textarea id="notes" rows="6" maxLength={4000} placeholder="What did you observe?" value={draft.notes}
-            onChange={e => update({ notes: e.target.value })} />
-        </div>
-        <FormCompleteness score={completeness(type, draft)} onPick={goTo} />
-        <button className="btn primary" type="submit">{record ? '✓ Save changes' : '✓ Save observation'}</button>
+        <div className="save-bar"><button className="btn primary" type="submit">{record ? '✓ Save changes' : '✓ Save observation'}</button></div>
         {unsaved && <button className="btn secondary" type="button" disabled={voice.recording} onClick={startOver}>{record ? 'Discard changes' : 'Start over'}</button>}
         {form.problem
           ? <p className="fine problem" role="alert">This draft could not be saved. Your device may be full. Save the observation before leaving.</p>

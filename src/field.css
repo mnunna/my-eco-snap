@@ -96,3 +96,17 @@
 .field .map-frame .leaflet-control-scale-line{font-size:15px}
 .field .pin{--size:56px}
 .field .map-legend,.field .map-pick small{font-size:16px}
+
+/* Header: the word goes under the hand */
+.field .toggle.gloves{flex-direction:column;gap:1px;padding:0 6px;font-size:14px}
+.field .toggle.gloves .icon{width:26px;height:26px}
+
+/* Records and Settings */
+.field .sample-note button{font-size:17px}
+.field .row,.field .set-box{box-shadow:none;border:2px solid var(--line)}
+.field .row{min-height:84px;font-size:19px}
+.field .row small,.field .set small,.field .sample-note,.field .set-block p{font-size:16px}
+.field .day,.field .set-title{font-size:17px}
+.field .find input{padding-left:46px}
+.field .set{font-size:19px}
+.field .set-box>*+*{border-top:2px solid var(--line)}

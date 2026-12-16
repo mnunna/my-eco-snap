@@ -14,7 +14,7 @@ const section = () => page.locator('.map-section');
 
 // Puts observations straight into the app's database.
 async function store(records) {
-  await button(/Saved Records/).click(); // the app makes its database
+  await button(/^Records/).click(); // the app makes its database
   await expect(page.getByText('No observations yet')).toBeVisible();
   await button('← Home').click();
   await page.evaluate(async list => {
@@ -33,12 +33,11 @@ const FINDS = [
   { type: 'animal', species: 'Toucan', gps: null },
 ];
 
-test('the dashboard map opens in the page, zooms by itself and leads to the observation', async ({ phone }) => {
+test('the dashboard leads to the map, which zooms by itself and leads to the observation', async ({ phone }) => {
   await store(FINDS);
   await button(/Dashboard/).click();
-  await expect(section()).toHaveCount(0);
   expect(asked).toEqual([]); // nothing before the map is opened
-  await button(/Show map/).click();
+  await button(/See them on the map/).click();
   await expect(pins()).toHaveCount(3);
   await expect(section()).toContainText('1 without a position is not on the map.');
   await expect(section()).toContainText('© OpenStreetMap contributors');
@@ -59,16 +58,17 @@ test('the dashboard map opens in the page, zooms by itself and leads to the obse
   await pin('Fern').click();
   await expect(page.locator('.map-pick')).toContainText('Position ±5 m');
   await button('Open observation').click();
-  await expect(page.locator('#record-Fern')).toBeFocused();
-  await expect(page.locator('#record-Fern')).toBeInViewport();
+  await expect(page.locator('.record')).toContainText('Fern');
+  await page.goBack(); // the map is still open, at the same pin
+  await expect(page.locator('.map-pick')).toContainText('Fern');
   await page.goBack();
   await expect(page.getByRole('heading', { name: 'Dashboard' })).toBeVisible();
 });
 
 test('two finds at one spot can both be opened, and a weak position is marked', async () => {
   await store(FINDS);
-  await button(/Saved Records/).click();
-  await button(/Show map/).click();
+  await button(/^Records/).click();
+  await button('Map').click();
   await expect(page.locator('.pin.weak')).toHaveCount(1);
   await page.waitForTimeout(400); // the zoom has ended
   await pin('Anole').click({ force: true }); // either one may be on top
@@ -81,20 +81,21 @@ test('two finds at one spot can both be opened, and a weak position is marked', 
   if (second !== 'Gecko') await button('Next (2 of 2 here)').click();
   await expect(summary).toContainText('±80 m (weak signal)');
   await button('Open observation').click();
-  await expect(page.locator('#record-Gecko')).toBeFocused();
-  await expect(section()).toBeVisible(); // still the same page
+  await expect(page.locator('.record')).toContainText('Gecko');
   page.once('dialog', dialog => dialog.accept());
-  await page.locator('#record-Gecko').getByRole('button', { name: 'Delete' }).click();
+  await button('Delete').click();
   await expect(pins()).toHaveCount(2);
 });
 
-test('one category shows only its own pins', async () => {
+test('a filter and a search show only their own pins', async () => {
   await store(FINDS);
   await button(/Dashboard/).click();
   await button(/Reptile/).click();
-  await button(/Show map/).click();
+  await button('Map').click();
   await expect(pins()).toHaveCount(2);
   await expect(page.locator('.map-legend')).not.toContainText('Plant');
+  await page.getByRole('searchbox').fill('gecko');
+  await expect(pins()).toHaveCount(1);
 });
 
 test('with no signal the pins show on a plain grid', async ({ phone, site }) => {
@@ -103,8 +104,8 @@ test('with no signal the pins show on a plain grid', async ({ phone, site }) => 
   await site.goDark();
   await launch(page, site);
   await phone.setOffline(true);
-  await button(/Saved Records/).click();
-  await button(/Show map/).click();
+  await button(/^Records/).click();
+  await button('Map').click();
   await expect(pins()).toHaveCount(3);
   await expect(page.locator('.grid-tile').first()).toBeVisible();
   await expect(page.locator('.leaflet-control-scale-line')).toHaveText(/\d+ (m|km)/);
@@ -119,8 +120,8 @@ test('with no signal the pins show on a plain grid', async ({ phone, site }) => 
 test('a background that does not load is explained, and pins still work', async ({ site }) => {
   site.mapBroken = true;
   await store(FINDS);
-  await button(/Saved Records/).click();
-  await button(/Show map/).click();
+  await button(/^Records/).click();
+  await button('Map').click();
   await expect(section()).toContainText('The map background could not load.');
   await pin('Fern').click();
   await expect(button('Open observation')).toBeVisible();
@@ -128,14 +129,14 @@ test('a background that does not load is explained, and pins still work', async 
 
 test('turning the background off is remembered, and then nothing is requested', async ({ site }) => {
   await store(FINDS);
-  await button(/Saved Records/).click();
-  await button(/Show map/).click();
+  await button(/^Records/).click();
+  await button('Map').click();
   await button('Map background: on').click();
   await expect(section()).not.toContainText('© OpenStreetMap contributors');
   asked.length = 0;
   await launch(page, site);
-  await button(/Saved Records/).click();
-  await button(/Show map/).click();
+  await button(/^Records/).click();
+  await button('Map').click();
   await expect(button('Map background: off')).toBeVisible();
   await button('Zoom in').click();
   await page.waitForTimeout(500);
@@ -144,16 +145,16 @@ test('turning the background off is remembered, and then nothing is requested', 
 
 test('without any position the map says so', async () => {
   await store([FINDS[3]]);
-  await button(/Saved Records/).click();
-  await button(/Show map/).click();
+  await button(/^Records/).click();
+  await button('Map').click();
   await expect(section()).toContainText('None of these observations has a position yet.');
   await expect(page.locator('.map-frame')).toBeHidden();
 });
 
 test('the map leaves room to scroll the page, and dragging it moves only the map', async () => {
   await store(FINDS);
-  await button(/Saved Records/).click();
-  await button(/Show map/).click();
+  await button(/^Records/).click();
+  await button('Map').click();
   const frame = page.locator('.map-frame');
   await frame.scrollIntoViewIfNeeded();
   const box = await frame.boundingBox();

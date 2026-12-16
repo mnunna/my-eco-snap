@@ -119,6 +119,15 @@ export async function openTemplate(page, name) {
   await page.getByRole('button', { name: 'New Observation' }).click();
   await page.getByRole('button', { name: name + ' observation' }).click();
 }
+// From home: the list of records.
+export const openRecords = page => page.getByRole('button', { name: /^Records/ }).click();
+// From the list: everything about one observation. Without a name, the first one.
+export const openRecord = (page, name = '') => page.locator('.row', { hasText: name }).first().click();
+// After saving: the observation that was just saved.
+export async function openSaved(page, name) {
+  await page.getByRole('button', { name: 'View records' }).click();
+  await openRecord(page, name);
+}
 // A real JPEG of the given size, made in the browser.
 export const makePhoto = async (page, width, height) => Buffer.from(await page.evaluate(async ([w, h]) => {
   const canvas = Object.assign(document.createElement('canvas'), { width: w, height: h });

@@ -18,7 +18,7 @@ export function Reminders({ show }) {
 
   if (!waiting) return null;
   return (
-    <button className="menu-btn draft-btn" onClick={() => show('notebook', { waiting: true })}>
+    <button className="menu-btn draft-btn" onClick={() => show('notebook', { pick: 'waiting' })}>
       <span className="draft-icon" aria-hidden="true">📝</span>
       <span className="ml">{waiting === 1 ? '1 observation needs details' : `${waiting} observations need details`}</span>
       <span className="chev"><Icon name="chevron" /></span>

@@ -22,6 +22,8 @@ export function useScreens() {
   }
   return {
     view,
+    // Adds to this screen's place in the history, so that Back finds it as it was left.
+    remember: extra => history.replaceState({ ...fromHistory(history.state), ...extra }, ''),
     show: (screen, extra) => open({ ...extra, screen, depth: view.depth + 1 }, 'pushState'),
     // Takes the place of this screen, so Back does not return to it.
     replace: (screen, extra) => open({ ...extra, screen, depth: view.depth }, 'replaceState'),

@@ -60,6 +60,7 @@ Each person uses their own phone, with both iPhone and Android covered:
 |---|---|---|
 | Fix what the team review and outside testers found | Feedback log in [docs/story.md](docs/story.md) | First priority |
 | Observation map inside Saved Records and the Dashboard: online background, pins on a grid offline | [observation-map](openspec/changes/observation-map/proposal.md) | Medium |
+| Clearer layout: searchable Records with a list and a map, a Back up & export screen, Settings, and a shorter path through the form | [clearer-layout](openspec/changes/clearer-layout/proposal.md) | Medium |
 | Species name suggestions, offline | [species-suggestions](openspec/changes/species-suggestions/proposal.md) | Medium |
 | Compare V1 and V2 with three to five people | Table in [docs/story.md](docs/story.md) | Low |
 
