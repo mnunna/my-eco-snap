@@ -8,7 +8,7 @@ import { listRecords } from '../lib/db.js';
 import { draftKey, listDrafts } from '../lib/extras.js';
 import { isSample } from '../lib/sample.js';
 import { matches } from '../lib/search.js';
-import { categories, categoryOf } from '../lib/summary.js';
+import { animalGroups, belongsTo, categories } from '../lib/summary.js';
 import { unfinished } from '../lib/unfinished.js';
 
 function dayOf(record) {
@@ -18,7 +18,7 @@ function dayOf(record) {
 }
 
 // Everything that was saved, as a list or on a map. `start` is how to open it:
-//   pick  'all', 'waiting' (unfinished work: drafts, and observations that need details or have unsaved changes) or a category
+//   pick  'all', 'waiting' (unfinished work: drafts, and observations that need details or have unsaved changes) a category, or a type of animal
 //   find  what was typed in the search box
 //   map   true for the map
 //   at    the observation to show first
@@ -66,17 +66,21 @@ export default function Notebook({ start, home, back, show, remember }) {
   const samples = records?.filter(isSample).length;
   const hasDraft = record => drafts.some(draft => draft.key === draftKey(record.type, record.id));
   const started = pick === 'waiting' && !map ? work.started.filter(draft => matches({ ...draft, species: draft.name }, find)) : [];
-  const shown = (pick === 'waiting' ? work.saved : (records ?? []).filter(record => pick === 'all' || categoryOf(record) === pick))
+  const shown = (pick === 'waiting' ? work.saved : (records ?? []).filter(record => pick === 'all' || belongsTo(record, pick)))
     .filter(record => matches(record, find));
   const empty = loaded && !records.length && !work.count;
 
+  const has = id => records?.some(record => belongsTo(record, id));
+  const chip = ([id, { icon, name }]) => [id, `${icon} ${name}`];
+  const animals = pick === 'animal' || Object.hasOwn(animalGroups, pick); // then the types can be chosen too
   const filters = [
     ['all', `All ${records?.length}`],
     ...(work.count || pick === 'waiting' ? [['waiting', `📝 Needs details ${work.count}`]] : []),
     // Quick captures without a template are under "Needs details", unless the dashboard asked for exactly those.
     ...Object.entries(categories)
-      .filter(([id]) => id === pick || (id !== 'none' && records?.some(record => categoryOf(record) === id)))
-      .map(([id, { icon, name }]) => [id, `${icon} ${name}`]),
+      .filter(([id]) => id === pick || (id !== 'none' && has(id)) || (id === 'animal' && animals))
+      .flatMap(entry => [chip(entry), ...(entry[0] === 'animal' && animals
+        ? Object.entries(animalGroups).filter(([id]) => id === pick || has(id)).map(chip) : [])]),
   ];
 
   return (

@@ -5,16 +5,17 @@ import { makeBackup, readBackup } from '../../src/lib/backup.js';
 import { recordToDraft, updateRecord } from '../../src/lib/records.js';
 import { isSample, sampleRecords } from '../../src/lib/sample.js';
 import { summarize } from '../../src/lib/summary.js';
-import { templates } from '../../src/lib/templates.js';
+import { animalTypes, questionsFor } from '../../src/lib/templates.js';
 
 const now = new Date(2026, 11, 14, 12);
 const blob = type => new Blob(['x'], { type });
 const samples = sampleRecords({ 'tree-frog.jpg': blob('image/jpeg'), 'glowing-fungi.jpg': blob('image/jpeg'), 'field-note.m4a': blob('audio/mp4') }, now);
 const real = { ...samples[0], id: 'real', sample: undefined, species: 'Real fern' };
 
-test('sample data covers every template, quick captures, photos, a voice note and more than seven days', () => {
-  const { categories, earlierDays } = summarize(samples);
+test('sample data covers every template and type of animal, quick captures, photos, a voice note and more than seven days', () => {
+  const { animals, categories, earlierDays } = summarize(samples);
   expect(categories.filter(({ count }) => !count)).toEqual([]);
+  expect(animals.map(({ id }) => id)).toEqual(Object.keys(animalTypes));
   expect(categories.map(({ id }) => id)).toContain('none');
   expect(earlierDays).toBeGreaterThan(0);
   expect(samples.some(record => record.photos.length) && samples.some(record => record.audio.length)).toBe(true);
@@ -26,7 +27,7 @@ test('every sample is marked, has its own ID, is not in the future and uses real
   for (const { type, species, details, createdAt } of samples) {
     expect(species === '' || species.startsWith('Sample: ')).toBe(true);
     expect(new Date(createdAt) <= now).toBe(true);
-    for (const field of Object.keys(details)) expect(templates[type].details).toContain(field);
+    if (type) for (const field of Object.keys(details)) expect(questionsFor(type)).toContain(field);
   }
 });
 

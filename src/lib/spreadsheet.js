@@ -1,5 +1,5 @@
 import { needsDetails } from './records.js';
-import { templates } from './templates.js';
+import { animalTypes, EARLIER, templateOf, templates, withAnimalType } from './templates.js';
 
 // Turns observations into spreadsheets (CSV) for the lab. They go into the backup file.
 // Column names are Darwin Core terms where one fits: https://dwc.tdwg.org/terms/
@@ -50,34 +50,38 @@ const end = record => ({
   modified: record.updatedAt && localTime(record.updatedAt),
 });
 // Every field of the given templates, so that the columns are always the same, then what this record has.
-const details = (record, types) => Object.fromEntries([
-  ...types.flatMap(type => templates[type].details).map(field => [columnName(field), '']),
-  ...Object.entries(record.details || {}).map(([field, value]) => [columnName(field), value]),
+const fieldsOf = id => [
+  ...templates[id].details,
+  ...(id === 'animal' ? Object.values(animalTypes).flatMap(type => type.details || []) : []),
+  ...(EARLIER[id] || []),
+];
+const details = (record, ids) => Object.fromEntries([
+  ...ids.flatMap(fieldsOf).map(field => [columnName(field), '']),
+  ...Object.entries(withAnimalType(record.type, record.details)).map(([field, value]) => [columnName(field), value]),
 ]);
 
-const SPECIES = Object.keys(templates).filter(type => type !== 'carbon');
+const SPECIES = Object.keys(templates).filter(id => !templates[id].sheet);
 const sighting = record => ({
   occurrenceID: record.id,
   basisOfRecord: 'HumanObservation',
   verbatimIdentification: record.species, // as typed, it may not be a scientific name
   individualCount: record.count, // empty when it was not counted
   ...start(record),
-  ecosnapTemplate: templates[record.type]?.name || record.type,
+  ecosnapTemplate: templateOf(record.type)?.name || record.type,
   ...details(record, SPECIES),
   ...end(record),
   needsDetails: needsDetails(record) ? 'yes' : 'no',
 });
-const carbon = record => ({ id: record.id, name: record.species, ...start(record), ...details(record, ['carbon']), ...end(record) });
+// For the templates that are not about one species.
+const other = record => ({ id: record.id, name: record.species, ...start(record), ...details(record, [record.type]), ...end(record) });
 
 // File names and contents. A spreadsheet without rows is left out.
 // With sample data in it, the first column says of every row whether it is made up.
 export function makeSpreadsheets(records) {
   const mixed = records.some(record => record.sample);
   const label = row => record => ({ ...(mixed && { sampleData: record.sample ? 'yes' : 'no' }), ...row(record) });
-  const isCarbon = record => record.type === 'carbon';
-  const sheets = {
-    'observations.csv': records.filter(record => !isCarbon(record)).map(label(sighting)),
-    'carbon-cycle.csv': records.filter(isCarbon).map(label(carbon)),
-  };
+  const inSheet = name => records.filter(record => templateOf(record.type)?.sheet === name);
+  const sheets = { 'observations.csv': inSheet(undefined).map(label(sighting)) };
+  for (const { sheet } of Object.values(templates)) if (sheet) sheets[sheet] = inSheet(sheet).map(label(other));
   return Object.fromEntries(Object.entries(sheets).filter(([, rows]) => rows.length).map(([name, rows]) => [name, toCsv(rows)]));
 }

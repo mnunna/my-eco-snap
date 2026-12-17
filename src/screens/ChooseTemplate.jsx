@@ -1,12 +1,12 @@
 import { useEffect, useState } from 'react';
 import { draftKey, listDrafts } from '../lib/extras.js';
-import { templates } from '../lib/templates.js';
+import { templateId, templates } from '../lib/templates.js';
 
 // With a recordId, the template is for a Quick Capture that is already saved.
 export default function ChooseTemplate({ recordId, home, back, show }) {
   const [drafts, setDrafts] = useState([]); // templates with an unfinished draft
   useEffect(() => { listDrafts().then(list => setDrafts(list
-    .filter(draft => draft.key === draftKey(draft.type, recordId)).map(draft => draft.type))).catch(() => {}); }, [recordId]);
+    .filter(draft => draft.key === draftKey(draft.type, recordId)).map(draft => (recordId ? templateId(draft.type) : draft.type)))).catch(() => {}); }, [recordId]);
 
   return (
     <section className="screen">

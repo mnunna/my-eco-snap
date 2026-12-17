@@ -1,4 +1,4 @@
-import { expect, launch, makePhoto, offlineReady, openRecords, openTemplate, readDownload, test, unpackV1 } from './helpers.js';
+import { expect, launch, makePhoto, offlineReady, openRecord, openRecords, openTemplate, readDownload, test, unpackV1 } from './helpers.js';
 
 const exportFile = async page => {
   const download = page.waitForEvent('download');
@@ -49,6 +49,16 @@ test('a phone with V1 keeps every record after updating, and after going back', 
     await page.getByRole('button', { name: 'Back up & export' }).click();
     expect(await exportFile(page)).toEqual(before);
     expect(site.visits.at(-1).visitorId).toBe(visitor);
+  });
+
+  await test.step('a V1 reptile opens as an Animal, with its earlier answer', async () => {
+    await launch(page, site);
+    await openRecords(page);
+    await openRecord(page, 'V1 reptile');
+    await page.getByRole('button', { name: 'Edit' }).click();
+    await expect(page.locator('#detail0')).toHaveValue('Reptile');
+    await expect(page.getByRole('textbox', { name: 'Skin pattern' })).toHaveValue('detail 2');
+    await page.getByRole('button', { name: '← Back' }).click();
   });
 
   await test.step('use the new version with no signal', async () => {

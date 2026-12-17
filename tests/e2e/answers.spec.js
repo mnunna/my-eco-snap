@@ -1,4 +1,4 @@
-import { expect, openSaved, openTemplate, test } from './helpers.js';
+import { expect, openAnimal, openSaved, openTemplate, test } from './helpers.js';
 
 let page;
 test.beforeEach(async ({ phone, site }) => {
@@ -63,12 +63,68 @@ test('a count starts empty, survives leaving the form, and can be cleared later'
 
 test('a frog that was heard needs only taps and a name, with no signal', async ({ site }) => {
   await site.goDark();
-  await openTemplate(page, 'Amphibian');
+  await openAnimal(page, 'Amphibian');
   for (const answer of ['Adult', 'Pond edge', 'Heard']) await button(answer).click();
   await page.locator('#name').fill('Glass frog');
   await save();
   await openSaved(page);
-  for (const text of ['🐸 Glass frog', 'Life stage: Adult', 'Habitat: Pond edge', 'Seen or heard: Heard']) await expect(page.locator('.record')).toContainText(text);
+  for (const text of ['🐸 Glass frog', 'Animal type: Amphibian', 'Life stage: Adult', 'Habitat: Pond edge', 'Seen or heard: Heard']) await expect(page.locator('.record')).toContainText(text);
+});
+
+test('the questions follow the type, and hidden answers come back', async () => {
+  await openAnimal(page, 'Reptile');
+  const box = name => page.getByRole('textbox', { name, exact: true });
+  await box('Habitat').fill('Rock');
+  await box('Skin pattern').fill('Striped');
+  await button('Amphibian').click(); // the chosen answer and the others stay in view
+  await expect(box('Skin pattern')).toHaveCount(0);
+  await expect(box('Life stage')).toBeVisible();
+  await expect(box('Habitat')).toHaveValue('Rock');
+  await button('← Back').click(); // also in a draft
+  await button(/Animal observation/).click();
+  await button('Reptile').click();
+  await expect(box('Skin pattern')).toHaveValue('Striped');
+  await button('Bird').click();
+  await expect(box('Skin pattern')).toHaveCount(0);
+  await box('Discovery name').fill('Toucan');
+  await save();
+  await openSaved(page);
+  await expect(page.locator('.record')).toContainText('Animal type: Bird');
+  await expect(page.locator('.record')).not.toContainText('Striped');
+});
+
+test('a reptile draft from before the update opens as an Animal and can be saved', async () => {
+  await button(/New Observation/).click(); // the app makes its database
+  await page.evaluate(async () => {
+    const db = await new Promise(done => { const r = indexedDB.open('EcoSnapExtras', 1); r.onsuccess = () => done(r.result); });
+    const change = db.transaction(['drafts', 'draftMedia'], 'readwrite');
+    change.objectStore('drafts').put({ key: 'reptile', type: 'reptile', name: 'Old gecko', location: '', notes: '', count: null, gps: null,
+      details: { 'Skin pattern': 'Spots' }, savedAt: '2026-12-16T10:00:00.000Z' });
+    change.objectStore('draftMedia').put({ key: 'reptile', photos: [], audio: [] });
+    await new Promise(done => { change.oncomplete = done; });
+    db.close();
+  });
+  await page.reload();
+  await button('← Home').click();
+  await button(/1 observation needs details/).click();
+  await button(/Old gecko/).click();
+  await expect(page.locator('#detail0')).toHaveValue('Reptile');
+  await expect(page.locator('#detail3')).toHaveValue('Spots');
+  await save();
+  await openSaved(page);
+  await expect(page.locator('.record')).toContainText('🦎 Old gecko');
+  await expect(page.locator('.record')).toContainText('Skin pattern: Spots');
+});
+
+test('Forest Disturbance has a safety note and no count', async () => {
+  await openTemplate(page, 'Forest Disturbance');
+  await expect(page.getByText('Stay away from active cutting or fire.')).toBeVisible();
+  await expect(page.getByLabel('How many?')).toHaveCount(0);
+  for (const answer of ['Cut trees', 'About a tennis court', 'Fresh']) await button(answer).click();
+  await page.locator('#name').fill('Clearing');
+  await save();
+  await openSaved(page);
+  for (const text of ['Disturbance type: Cut trees', 'Area affected: About a tennis court', 'Stage: Fresh']) await expect(page.locator('.record')).toContainText(text);
 });
 
 test('Carbon Cycle has no count', async () => {

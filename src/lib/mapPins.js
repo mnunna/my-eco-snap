@@ -1,9 +1,10 @@
 import { categories, categoryOf } from './summary.js';
+import { iconOf } from './templates.js';
 
 // Turns records into pins for the map. Nothing here is stored.
 
 const COLORS = {
-  plant: '#2e7d32', animal: '#b45309', reptile: '#7c3aed', fungi: '#be185d', amphibian: '#0e7490', carbon: '#57534e',
+  plant: '#2e7d32', animal: '#b45309', fungi: '#be185d', carbon: '#57534e', disturbance: '#7c3aed',
   none: '#1d4ed8', other: '#4b5563',
 };
 export const WEAK_METERS = 50; // a position that may be further off than this is marked as weak
@@ -16,7 +17,7 @@ export function pinsFor(records) {
     const { icon, name } = categories[category];
     const { lat, lon, acc } = record.gps;
     return {
-      id: record.id, lat, lon, acc, category, icon,
+      id: record.id, lat, lon, acc, category, icon: iconOf(record) || icon,
       color: COLORS[category] || COLORS.other,
       weak: acc > WEAK_METERS,
       title: record.species || 'Quick Capture',
@@ -28,7 +29,7 @@ export function pinsFor(records) {
 // The categories that have a pin, each once, for the list that explains the colors.
 export const legendFor = pins => Object.keys(categories)
   .map(category => pins.find(pin => pin.category === category)).filter(Boolean)
-  .map(({ category, icon, color }) => ({ category, icon, color, name: categories[category].name }));
+  .map(({ category, color }) => ({ category, color, ...categories[category] }));
 
 // Whether to load the online background. Remembered on this device.
 const KEY = 'ecosnap-map-background';

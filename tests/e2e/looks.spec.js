@@ -4,7 +4,7 @@ import { expect, fakeMapImages, launch, makePhoto, openRecord, openRecords, test
 // Visits every screen and measures it, in normal mode and in Glove Mode.
 // For screenshots to look at: SCREENSHOTS=some-folder npx playwright test looks
 
-const TYPES = ['plant', 'animal', 'reptile', 'fungi', 'amphibian', 'carbon'];
+const TYPES = ['plant', 'animal', 'reptile', 'fungi', 'amphibian', 'carbon', 'disturbance'];
 
 // Runs in the page. Returns a list of everything that is wrong with what is on screen.
 function inspect({ minimum, textBoxes, contrast }) {
@@ -113,10 +113,10 @@ async function tour(page, site, look) {
   await expect(button('Remove sample data')).toBeVisible();
   await look('settings with sample data');
   await button('← Back').click();
-  await expect(rows).toHaveCount(TYPES.length + 1 + 14);
+  await expect(rows).toHaveCount(TYPES.length + 1 + 17);
   await look('records with sample data');
   await button('Map').click();
-  await expect(page.locator('.pin')).toHaveCount(TYPES.length + 12);
+  await expect(page.locator('.pin')).toHaveCount(TYPES.length + 15);
   await page.locator('.pin').last().click();
   await expect(page.locator('.map-pick')).toBeVisible();
   await page.waitForTimeout(400); // the zoom has ended

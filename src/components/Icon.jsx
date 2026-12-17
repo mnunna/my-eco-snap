@@ -52,6 +52,7 @@ const fieldIcons = {
   'Animal type': 'paw', Behavior: 'activity', Habitat: 'home', Movement: 'activity', 'Skin pattern': 'grid',
   'Growing on': 'home', 'Nearby tree': 'tree', 'Specimen kept': 'jar',
   'Life stage': 'cycle', 'Seen or heard': 'eye',
+  'Disturbance type': 'tree', 'Area affected': 'ruler', Stage: 'cycle',
   'Observation type': 'eye', 'Carbon source': 'flame', 'Environmental impact': 'globe',
 };
 export const fieldIcon = field => fieldIcons[field] || 'dot';

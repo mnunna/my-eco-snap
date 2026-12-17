@@ -18,20 +18,20 @@ function Tile({ count, label, onClick }) {
   );
 }
 
-// Horizontal bars that start at zero, each with its number. `open` makes a bar a button.
+// Horizontal bars that start at zero, each with its number. `open` makes a bar a button. `part` marks a part of the row above: only its number, so it doesn't look like a category of its own.
 function Bars({ title, rows, open }) {
   const longest = Math.max(...rows.map(row => row.count));
   return (
     <section className="bars">
       <h3>{title}</h3>
       <ul>
-        {rows.map(({ id, label, count }) => {
+        {rows.map(({ id, label, count, part }) => {
           const Row = open && count ? 'button' : 'div';
           return (
-            <li key={id}>
+            <li key={id} className={part ? 'part' : undefined}>
               <Row className="bar-row" onClick={open && count ? () => open(id) : undefined}>
                 <span className="bar-text"><span>{label}</span> <b>{count}{open && count ? ' ›' : ''}</b></span>
-                <span className="bar" style={{ width: `${100 * count / longest}%` }} aria-hidden="true" />
+                {!part && <span className="bar" style={{ width: `${100 * count / longest}%` }} aria-hidden="true" />}
               </Row>
             </li>
           );
@@ -80,7 +80,8 @@ export default function Dashboard({ home, show }) {
         </div>
         <button className="card-btn wide" onClick={() => open('notebook', { map: true })}>🗺️ See them on the map<span aria-hidden="true">›</span></button>
         <Bars title="By category" open={category => open('notebook', { pick: category })}
-          rows={summary.categories.map(({ id, icon, name, count }) => ({ id, label: `${icon} ${name}`, count }))} />
+          rows={summary.categories.flatMap(category => [category, ...(category.id === 'animal' ? summary.animals.map(type => ({ ...type, part: true })) : [])])
+            .map(({ icon, name, ...row }) => ({ ...row, label: `${icon} ${name}` }))} />
         <Bars title="Latest days with observations"
           rows={summary.days.map(({ day, count }) => ({ id: day.getTime(), count, label: day.toLocaleDateString(undefined, { weekday: 'short', month: 'short', day: 'numeric', year: 'numeric' }) }))} />
         {summary.earlierDays > 0 && <p className="muted">And {summary.earlierDays} earlier {summary.earlierDays === 1 ? 'day' : 'days'}.</p>}

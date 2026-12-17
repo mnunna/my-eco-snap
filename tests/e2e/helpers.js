@@ -119,6 +119,11 @@ export async function openTemplate(page, name) {
   await page.getByRole('button', { name: 'New Observation' }).click();
   await page.getByRole('button', { name: name + ' observation' }).click();
 }
+// A reptile, a bird and so on: the Animal template, then its type.
+export async function openAnimal(page, type) {
+  await openTemplate(page, 'Animal');
+  await page.getByRole('button', { name: type, exact: true }).click();
+}
 // From home: the list of records.
 export const openRecords = page => page.getByRole('button', { name: /^Records/ }).click();
 // From the list: everything about one observation. Without a name, the first one.

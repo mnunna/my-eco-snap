@@ -2,7 +2,7 @@ import { afterEach, expect, test, vi } from 'vitest';
 import { findPosition, gpsLocationText, gpsText } from '../../src/lib/gps.js';
 import { fitWithin } from '../../src/lib/photos.js';
 import { buildRecord, emptyDraft, formatLength, isUnchanged, readCount, recordToDraft, updateRecord } from '../../src/lib/records.js';
-import { choicesFor, templates } from '../../src/lib/templates.js';
+import { animalTypes, choicesFor, EARLIER, questionsFor, templates } from '../../src/lib/templates.js';
 import { fieldIcon } from '../../src/components/Icon.jsx';
 import { reportVisit } from '../../src/lib/visits.js';
 
@@ -12,7 +12,6 @@ afterEach(() => vi.unstubAllGlobals());
 test.each([
   ['plant', ['Leaf shape', 'Leaf color', 'Plant height']],
   ['animal', ['Animal type', 'Behavior', 'Habitat']],
-  ['reptile', ['Skin pattern', 'Habitat', 'Movement']],
   ['carbon', ['Observation type', 'Carbon source', 'Environmental impact']],
 ])('%s records have the same fields as V1', (type, fields) => {
   const record = buildRecord(type, { ...emptyDraft(), name: ' Find ', details: { [fields[0]]: ' x ' } }, 'id-1', new Date(0));
@@ -44,12 +43,11 @@ test('a template can have its own choices for a shared field', () => {
 });
 
 test('every question of every template has its own icon', () => {
-  for (const template of Object.values(templates)) {
-    for (const field of template.details) expect(fieldIcon(field), field).not.toBe('dot');
-  }
+  const types = [...Object.keys(templates), ...Object.keys(animalTypes).filter(type => animalTypes[type].details)];
+  for (const field of [...types.flatMap(questionsFor), ...Object.values(EARLIER).flat()]) expect(fieldIcon(field), field).not.toBe('dot');
 });
 
-test('there are six templates', () => expect(Object.keys(templates)).toEqual(['plant', 'animal', 'reptile', 'fungi', 'amphibian', 'carbon']));
+test('there are five templates', () => expect(Object.keys(templates)).toEqual(['plant', 'animal', 'fungi', 'carbon', 'disturbance']));
 
 test('large photos shrink to 1600 pixels, small ones stay', () => {
   expect(fitWithin(4000, 3000)).toEqual({ width: 1600, height: 1200 });

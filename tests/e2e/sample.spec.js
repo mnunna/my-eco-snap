@@ -16,11 +16,11 @@ test('sample data loads with no signal, can be edited, reset and removed, and le
   await button('View records').click();
   await button('Settings').click();
   await button('Load sample data').click();
-  await expect(page.getByText('14 made-up observations are loaded')).toBeVisible();
+  await expect(page.getByText('17 made-up observations are loaded')).toBeVisible();
   await button('← Back').click();
-  await expect(page.locator('.sample-note')).toContainText('Includes 14 sample observations');
-  await expect(rows).toHaveCount(15);
-  await expect(rows.filter({ hasText: 'Sample' })).toHaveCount(14);
+  await expect(page.locator('.sample-note')).toContainText('Includes 17 sample observations');
+  await expect(rows).toHaveCount(18);
+  await expect(rows.filter({ hasText: 'Sample' })).toHaveCount(17);
 
   // The photo and the voice note are really there.
   await openRecord(page, 'Small green tree frog');
@@ -38,11 +38,11 @@ test('sample data loads with no signal, can be edited, reset and removed, and le
   await expect(button(/Back up & export/)).toContainText('1 not backed up yet'); // only the real one
   await button(/Back up & export/).click();
   await expect(page.locator('.backup')).toContainText('1 of 1 observation not in a backup yet');
-  await expect(page.locator('.backup')).toContainText('The file also has 14 sample observations');
+  await expect(page.locator('.backup')).toContainText('The file also has 17 sample observations');
   const waiting = page.waitForEvent('download');
   await button('⬇ Back up').click();
   const saved = readDownload(await (await waiting).path());
-  expect(saved).toHaveLength(15);
+  expect(saved).toHaveLength(18);
   expect(saved.filter(record => !record.sample).map(record => record.species)).toEqual(['Real fern']);
   await button('No').click();
   await button('← Home').click();
@@ -58,7 +58,7 @@ test('sample data loads with no signal, can be edited, reset and removed, and le
   await button('Reset sample data').click();
   await button('← Back').click();
   await expect(rows.filter({ hasText: 'Anole' })).toBeVisible();
-  await expect(rows).toHaveCount(15);
+  await expect(rows).toHaveCount(18);
 
   await button('Manage').click();
   await button('Remove sample data').click();
@@ -74,10 +74,10 @@ test('an empty app offers sample data, and the dashboard counts it', async ({ ph
   const button = name => page.getByRole('button', { name });
   await button(/^Records/).click();
   await button(/Try sample data/).click();
-  await expect(page.locator('.row')).toHaveCount(14);
+  await expect(page.locator('.row')).toHaveCount(17);
   await button('← Home').click();
   await button(/Dashboard/).click();
-  await expect(page.locator('.tile').first()).toContainText('14');
+  await expect(page.locator('.tile').first()).toContainText('17');
   await expect(page.locator('.tile').last()).toContainText('0'); // nothing to back up
   await button(/Reptile/).click();
   await expect(page.locator('.row')).toHaveCount(2);

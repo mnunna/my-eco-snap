@@ -11,8 +11,8 @@ import { settled, track } from '../lib/extras.js';
 import { findPosition, gpsLocationText } from '../lib/gps.js';
 import { readPhotos } from '../lib/photos.js';
 import { addPosition } from '../lib/quick.js';
-import { buildRecord, emptyDraft, isUnchanged, recordToDraft, updateRecord } from '../lib/records.js';
-import { choicesFor, hasCount, locationLabel, NAME_FIELD, templates } from '../lib/templates.js';
+import { buildRecord, emptyDraft, isUnchanged, keptFields, recordToDraft, updateRecord } from '../lib/records.js';
+import { choicesFor, hasCount, locationLabel, NAME_FIELD, questionsFor, storedType, templateOf } from '../lib/templates.js';
 
 // One question of the form, with its icon.
 function Row({ icon, label, id, invalid, children }) {
@@ -56,9 +56,10 @@ export default function ObservationForm({ type, recordId, focus, online, back, r
   return <Form type={record?.type || type} record={record} focus={focus} online={online} back={back} replace={replace} />;
 }
 
+// `type` is a template, or 'reptile' or 'amphibian' for an earlier observation or draft: those open as an Animal.
 function Form({ type, record, focus, online, back, replace }) {
-  const template = templates[type];
-  const [start] = useState(() => (record ? recordToDraft(record) : emptyDraft()));
+  const template = templateOf(type);
+  const [start] = useState(() => (record ? recordToDraft(record) : emptyDraft(type)));
   const form = useDraft(type, record?.id, start);
   const { draft, update } = form;
   const [nameMissing, setNameMissing] = useState(false);
@@ -142,6 +143,7 @@ function Form({ type, record, focus, online, back, replace }) {
 
   if (!draft) return null; // still loading, only for a moment
   const unsaved = !isUnchanged(draft, start);
+  const kind = storedType(type, draft.details); // follows the type of animal, and so do the questions
 
   return (
     <section id="formScreen" className="screen">
@@ -151,6 +153,7 @@ function Form({ type, record, focus, online, back, replace }) {
       <form className={'j-' + type} noValidate onSubmit={save}>
         <div className="journal">
           <h2 className="form-title"><span className="form-icon" aria-hidden="true">{template.icon}</span>{template.name} observation</h2>
+          {template.note && <p className="notice">{template.note}</p>}
           <FieldTools draft={draft} voice={voice} gpsMessage={gpsMessage} online={online}
             onPhotos={addPhotos} onGps={addGps}
             onRemoveGps={() => update({ gps: null, gpsRemoved: true })}
@@ -165,8 +168,8 @@ function Form({ type, record, focus, online, back, replace }) {
               <input id="loc" maxLength={160} autoComplete="off" value={draft.location}
                 onChange={e => update({ location: e.target.value })} />
             </Row>
-            {template.details.map((field, i) => {
-              const options = choicesFor(type, field);
+            {[...questionsFor(kind), ...keptFields(record, kind)].map((field, i) => {
+              const options = choicesFor(kind, field);
               const value = draft.details[field] || '';
               const change = text => update(old => ({ details: { ...old.details, [field]: text } }));
               return (
@@ -186,7 +189,7 @@ function Form({ type, record, focus, online, back, replace }) {
               onChange={e => update({ notes: e.target.value })} />
           </div>
           {/* An empty form needs no list of everything that is missing. */}
-          {(record || unsaved) && <FormCompleteness score={completeness(type, draft)} onPick={goTo} />}
+          {(record || unsaved) && <FormCompleteness score={completeness(kind, draft)} onPick={goTo} />}
         </div>
         <div className="save-bar"><button className="btn primary" type="submit">{record ? '✓ Save changes' : '✓ Save observation'}</button></div>
         {unsaved && <button className="btn secondary" type="button" disabled={voice.recording} onClick={startOver}>{record ? 'Discard changes' : 'Start over'}</button>}

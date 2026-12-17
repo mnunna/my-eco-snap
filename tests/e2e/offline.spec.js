@@ -105,7 +105,7 @@ test('a very weak signal does not stop the app from opening', async ({ site }) =
   site.stalled = true;
   await page.goto(site.url, { timeout: 10000, waitUntil: 'commit' });
   await expect(homeButton('New Observation')).toBeVisible();
-  await openTemplate(page, 'Reptile');
+  await openTemplate(page, 'Animal');
 });
 
 test('the menu does not move when the save button comes and goes', async () => {
@@ -167,7 +167,7 @@ for (const [name, unpack] of [['V1', unpackV1], ['an earlier build', olderVersio
       await expect.poll(cacheNames).not.toContain(before); // the update has finished
       await homeButton('Dashboard').click();
       await homeButton(/Try sample data/).click();
-      await expect(page.getByText('Includes 14 sample observations')).toBeVisible();
+      await expect(page.getByText('Includes 17 sample observations')).toBeVisible();
       await page.goBack();
       await expect(homeButton('New Observation')).toBeVisible();
       await page.waitForTimeout(1000); // the old answer stays on screen until the new check ends

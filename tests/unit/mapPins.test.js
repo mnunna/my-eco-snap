@@ -26,7 +26,7 @@ test('quick captures and unknown templates get a pin too', () => {
 });
 
 test('every category has its own color, and is explained once', () => {
-  const types = ['plant', 'animal', 'reptile', 'fungi', 'amphibian', 'carbon', '', 'mystery'];
+  const types = ['plant', 'animal', 'fungi', 'carbon', 'disturbance', '', 'mystery'];
   const legend = legendFor(pinsFor([...types, ...types].map((type, i) => record(String(i), { type }))));
   expect(legend).toHaveLength(types.length);
   expect(new Set(legend.map(entry => entry.color)).size).toBe(types.length);
