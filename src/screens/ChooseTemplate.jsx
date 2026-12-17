@@ -12,7 +12,7 @@ export default function ChooseTemplate({ recordId, home, back, show }) {
     <section className="screen">
       {recordId
         ? <button className="back" onClick={back}>← Back</button>
-        : <button className="back" onClick={home}>← Home</button>}
+        : <button className="back to-home" onClick={home}>← Home</button>}
       <h2>Choose a template</h2>
       <p className="muted">What did you discover?</p>
       <div className="choices">

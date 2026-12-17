@@ -35,7 +35,7 @@ function goTo(field) {
 }
 
 // Loads the saved record first when editing.
-export default function ObservationForm({ type, recordId, focus, online, back, replace }) {
+export default function ObservationForm({ type, recordId, focus, online, back, replace, wide }) {
   const [record, setRecord] = useState(null);
   const [missing, setMissing] = useState(false);
   useEffect(() => {
@@ -53,11 +53,11 @@ export default function ObservationForm({ type, recordId, focus, online, back, r
   }
   if (recordId && !record) return null;
   // A template that is already saved wins, also when going back to the template list.
-  return <Form type={record?.type || type} record={record} focus={focus} online={online} back={back} replace={replace} />;
+  return <Form type={record?.type || type} record={record} focus={focus} online={online} back={back} replace={replace} wide={wide} />;
 }
 
 // `type` is a template, or 'reptile' or 'amphibian' for an earlier observation or draft: those open as an Animal.
-function Form({ type, record, focus, online, back, replace }) {
+function Form({ type, record, focus, online, back, replace, wide }) {
   const template = templateOf(type);
   const [start] = useState(() => (record ? recordToDraft(record) : emptyDraft(type)));
   const form = useDraft(type, record?.id, start);
@@ -145,14 +145,18 @@ function Form({ type, record, focus, online, back, replace }) {
   const unsaved = !isUnchanged(draft, start);
   const kind = storedType(type, draft.details); // follows the type of animal, and so do the questions
 
+  const title = <h2 className="form-title"><span className="form-icon" aria-hidden="true">{template.icon}</span>{template.name} observation</h2>;
+  const saveButton = <button className="btn primary" type="submit">{record ? '✓ Save changes' : '✓ Save observation'}</button>;
+
   return (
-    <section id="formScreen" className="screen">
+    <section id="formScreen" className="screen roomy">
       <button className="back" onClick={back}>← Back</button>
       {record && <p className="notice">Editing an observation from {new Date(record.createdAt).toLocaleString()}</p>}
       {form.continued && <p className="notice">Your unsaved {record ? 'changes are' : 'draft is'} back.</p>}
       <form className={'j-' + type} noValidate onSubmit={save}>
+        {wide && <div className="form-bar">{title}{saveButton}</div>}
         <div className="journal">
-          <h2 className="form-title"><span className="form-icon" aria-hidden="true">{template.icon}</span>{template.name} observation</h2>
+          {!wide && title}
           {template.note && <p className="notice">{template.note}</p>}
           <FieldTools draft={draft} voice={voice} gpsMessage={gpsMessage} online={online}
             onPhotos={addPhotos} onGps={addGps}
@@ -191,7 +195,7 @@ function Form({ type, record, focus, online, back, replace }) {
           {/* An empty form needs no list of everything that is missing. */}
           {(record || unsaved) && <FormCompleteness score={completeness(kind, draft)} onPick={goTo} />}
         </div>
-        <div className="save-bar"><button className="btn primary" type="submit">{record ? '✓ Save changes' : '✓ Save observation'}</button></div>
+        {!wide && <div className="save-bar">{saveButton}</div>}
         {unsaved && <button className="btn secondary" type="button" disabled={voice.recording} onClick={startOver}>{record ? 'Discard changes' : 'Start over'}</button>}
         {form.problem
           ? <p className="fine problem" role="alert">This draft could not be saved. Your device may be full. Save the observation before leaving.</p>
