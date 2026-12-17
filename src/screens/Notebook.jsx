@@ -1,11 +1,13 @@
 import { useEffect, useRef, useState } from 'react';
 import Icon from '../components/Icon.jsx';
 import ObservationMap from '../components/ObservationMap.jsx';
+import RecordDetails from '../components/RecordDetails.jsx';
 import { DraftRow, RecordRow } from '../components/RecordRow.jsx';
 import { SampleNote, TrySampleData } from '../components/SampleData.jsx';
 import { useRecordsChanged } from '../components/useRecordsChanged.js';
 import { listRecords } from '../lib/db.js';
 import { draftKey, listDrafts } from '../lib/extras.js';
+import { tellScreens } from '../lib/quick.js';
 import { isSample } from '../lib/sample.js';
 import { matches } from '../lib/search.js';
 import { animalGroups, belongsTo, categories } from '../lib/summary.js';
@@ -23,13 +25,15 @@ function dayOf(record) {
 //   map   true for the map
 //   at    the observation to show first
 //   from  the screen to go back to, if it is not home
-export default function Notebook({ start, home, back, show, remember }) {
+// With `split`, the chosen observation is shown next to the list.
+export default function Notebook({ start, split, online, home, back, show, remember }) {
   const [records, setRecords] = useState(null); // null until loaded
   const [drafts, setDrafts] = useState([]);
   const [problem, setProblem] = useState('');
   const [pick, setPick] = useState(start.pick || 'all');
   const [find, setFind] = useState(start.find || '');
   const [map, setMap] = useState(Boolean(start.map));
+  const [chosen, setChosen] = useState(start.at);
   const chips = useRef(null);
 
   useRecordsChanged(async () => {
@@ -59,7 +63,12 @@ export default function Notebook({ start, home, back, show, remember }) {
 
   function open(record) {
     remember({ pick, find, map, at: record.id });
-    show('record', { recordId: record.id });
+    if (!split) show('record', { recordId: record.id });
+    else if (map) show('notebook', { pick, find, at: record.id, from: 'Map' }); // Back returns to the map
+    else {
+      setChosen(record.id);
+      window.scrollTo(0, 0);
+    }
   }
 
   const work = unfinished(records ?? [], drafts);
@@ -68,6 +77,13 @@ export default function Notebook({ start, home, back, show, remember }) {
   const started = pick === 'waiting' && !map ? work.started.filter(draft => matches({ ...draft, species: draft.name }, find)) : [];
   const shown = (pick === 'waiting' ? work.saved : (records ?? []).filter(record => pick === 'all' || belongsTo(record, pick)))
     .filter(record => matches(record, find));
+  const beside = split && !map; // the list on the left, one observation on the right
+  const current = beside ? shown.find(record => record.id === chosen) || shown[0] : null;
+  function afterDelete() {
+    const i = shown.indexOf(current);
+    setChosen((shown[i + 1] || shown[i - 1])?.id);
+    tellScreens();
+  }
   const empty = loaded && !records.length && !work.count;
 
   const has = id => records?.some(record => belongsTo(record, id));
@@ -83,9 +99,8 @@ export default function Notebook({ start, home, back, show, remember }) {
         ? Object.entries(animalGroups).filter(([id]) => id === pick || has(id)).map(chip) : [])]),
   ];
 
-  return (
-    <section className="screen">
-      <button className="back" onClick={start.from ? back : home}>← {start.from || 'Home'}</button>
+  const list = <>
+      <button className={'back' + (start.from ? '' : ' to-home')} onClick={start.from ? back : home}>← {start.from || 'Home'}</button>
       <div className="rec-head">
         <h2>Records</h2>
         {loaded && !empty && (
@@ -122,9 +137,18 @@ export default function Notebook({ start, home, back, show, remember }) {
         {started.map(draft => <DraftRow key={draft.key} draft={draft} onOpen={() => show('form', { type: draft.type })} />)}
         {!map && shown.map((record, i) => [
           (!i || dayOf(shown[i - 1]) !== dayOf(record)) && <h3 key={'day ' + record.id} className="day">{dayOf(record)}</h3>,
-          <RecordRow key={record.id} record={record} hasDraft={hasDraft(record)} onOpen={() => open(record)} />,
+          <RecordRow key={record.id} record={record} hasDraft={hasDraft(record)} chosen={record === current} onOpen={() => open(record)} />,
         ])}
       </>}
+  </>;
+  if (!beside || empty) return <section className={'screen' + (map ? ' roomy' : '')}>{list}</section>;
+  return (
+    <section className="screen beside">
+      <div className="pane-list">{list}</div>
+      <div className="pane-record">
+        {current ? <RecordDetails key={current.id} recordId={current.id} online={online} show={show} onDeleted={afterDelete} />
+          : loaded && <p className="muted">Choose an observation from the list to see it here.</p>}
+      </div>
     </section>
   );
 }

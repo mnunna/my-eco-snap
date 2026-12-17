@@ -14,8 +14,9 @@ const Grid = L.GridLayer.extend({ createTile: () => L.DomUtil.create('div', 'gri
 
 const spot = pin => [pin.lat, pin.lon];
 
-// With `at`, that observation is already picked.
-export default function ObservationMap({ records, at: first, onOpen }) {
+// With `at`, that observation is already picked. `compact` leaves out the list of colors and the buttons.
+// Without onOpen, nothing is said about a pin: it is already on the screen.
+export default function ObservationMap({ records, at: first, compact, onOpen }) {
   const online = useOnline();
   const box = useRef(null); // the element that Leaflet draws in
   const map = useRef(null);
@@ -110,10 +111,10 @@ export default function ObservationMap({ records, at: first, onOpen }) {
         : 'The background comes from OpenStreetMap, which can see the area you view. Your observations are not sent.';
 
   return (
-    <section className="map-section" aria-label="Map">
+    <section className={'map-section' + (compact ? ' compact' : '')} aria-label="Map">
       <div className="map-frame" ref={box} hidden={!pins.length} />
-      {!pins.length && <p className="muted">None of these observations has a position yet.</p>}
-      {pin && (
+      {!pins.length && <p className="muted">{compact && !onOpen ? 'No position saved.' : 'None of these observations has a position yet.'}</p>}
+      {pin && onOpen && (
         <div className="map-pick" role="status">
           <b>{pin.icon} {pin.title}</b>
           <small>{pin.about}</small>
@@ -124,7 +125,8 @@ export default function ObservationMap({ records, at: first, onOpen }) {
           </div>
         </div>
       )}
-      {pins.length > 0 && <>
+      {compact && onOpen && pins.length > 0 && <p className="muted" role="status">{note}</p>}
+      {!compact && pins.length > 0 && <>
         <ul className="map-legend">
           {legendFor(pins).map(({ category, icon, color, name }) => <li key={category}><i style={{ borderColor: color }} />{icon} {name}</li>)}
           {pins.some(p => p.weak) && <li><i className="weak" />May be off by more than {WEAK_METERS} m</li>}

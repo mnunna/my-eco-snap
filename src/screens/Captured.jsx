@@ -20,14 +20,14 @@ export default function Captured({ recordId, home, show, replace }) {
   if (!record) {
     return (
       <section className="screen">
-        <button className="back" onClick={home}>← Home</button>
+        <button className="back to-home" onClick={home}>← Home</button>
         <p>This observation is no longer on this device.</p>
       </section>
     );
   }
   return (
     <section className="screen captured">
-      <button className="back" onClick={home}>← Home</button>
+      <button className="back to-home" onClick={home}>← Home</button>
       <h2>✓ {record.photos.length ? 'Photo' : 'Voice note'} saved!</h2>
       <p className="muted">{new Date(record.createdAt).toLocaleString()} · stored on this device</p>
       <div className="photo-list">

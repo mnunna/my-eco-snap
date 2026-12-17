@@ -19,7 +19,7 @@ function inspect({ minimum, textBoxes, contrast }) {
   }
   controls.forEach((a, i) => controls.slice(i + 1).forEach(b => {
     if (a.contains(b) || b.contains(a)) return;
-    const fixed = el => el.closest('header, .save-bar'); // these stay in view while the page scrolls under them
+    const fixed = el => el.closest('header, .save-bar, .side, .form-bar, .pane-list'); // these stay in view while the page scrolls under them, or scroll on their own
     if (fixed(a) !== fixed(b)) return;
     const [p, q] = [a.getBoundingClientRect(), b.getBoundingClientRect()];
     const across = Math.min(p.right, q.right) - Math.max(p.left, q.left);
@@ -225,6 +225,61 @@ for (const { mode, ...rules } of modes) {
         await page.screenshot({ path: `${process.env.SCREENSHOTS}/${test.info().project.name}-${mode}-${theme}-${width}-${screen.replace(/\W+/g, '-')}.png`, fullPage: true });
       };
       await tour(page, site, look);
+      expect(all).toEqual([]);
+    });
+  }
+}
+
+// Tablets and computers, where the menu is at the side.
+async function wideTour(page, look) {
+  const menu = name => page.locator('.side').getByRole('button', { name });
+  const button = name => page.getByRole('button', { name, exact: typeof name === 'string' });
+  await look('home, empty');
+  await fillNotebook(page);
+  await menu('Settings').click();
+  await look('settings');
+  await menu('Home').click();
+  await expect(page.locator('.overview .pin')).toHaveCount(TYPES.length);
+  await look('home');
+  await menu('Records').click();
+  await expect(page.locator('.row')).toHaveCount(TYPES.length + 1);
+  await look('records');
+  await page.locator('.row', { hasText: 'Name of amphibian' }).click();
+  await expect(page.locator('.record h2')).toContainText('amphibian');
+  await page.locator('.record summary').click();
+  await look('record');
+  await button('Edit').click();
+  await expect(page.locator('.rm')).toHaveCount(2);
+  await look('form');
+  await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight));
+  await look('form, end');
+  await menu('Records').click();
+  await button('Map').click();
+  await expect(page.locator('.pin')).toHaveCount(TYPES.length);
+  await look('map');
+  await menu('Dashboard').click();
+  await expect(page.locator('.bars')).toHaveCount(2);
+  await look('dashboard');
+  await menu('New Observation').click();
+  await look('template list');
+  await menu('Back up & export').click();
+  await look('back up');
+}
+
+for (const { mode, ...rules } of modes) {
+  for (const [width, height, theme] of [[744, 1133, 'light'], [820, 1180, 'dark'], [1024, 768, 'light'], [1180, 820, 'dark'], [1440, 900, 'light'], [1920, 1080, 'dark']]) {
+    test(`${mode} mode, ${theme} theme, at ${width} x ${height} px: every screen can be used`, async ({ phone, site }) => {
+      const page = phone.pages()[0] ?? await phone.newPage();
+      await page.setViewportSize({ width, height });
+      await page.emulateMedia({ colorScheme: theme });
+      await fakeMapImages(phone, site);
+      await launch(page, site);
+      if (mode === 'field') await page.getByRole('switch', { name: /Glove/ }).click();
+      await page.waitForTimeout(200); // the buttons have faded to their new color
+      const all = [];
+      await wideTour(page, async screen => {
+        all.push(...(await page.evaluate(inspect, rules)).map(problem => `${screen}: ${problem}`));
+      });
       expect(all).toEqual([]);
     });
   }

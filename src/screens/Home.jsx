@@ -1,6 +1,7 @@
 import Icon from '../components/Icon.jsx';
 import { Reminders, SaveOffline } from '../components/HomeParts.jsx';
 import QuickCaptureButton from '../components/QuickCaptureButton.jsx';
+import Overview from '../components/Overview.jsx';
 import { useTotals } from '../components/useTotals.js';
 
 function MenuButton({ label, note, icon, onClick }) {
@@ -13,9 +14,21 @@ function MenuButton({ label, note, icon, onClick }) {
   );
 }
 
-export default function Home({ online, copy, show }) {
+export default function Home({ online, copy, show, wide, open }) {
   const { records, unsafe } = useTotals();
   const total = records?.length;
+  if (wide) {
+    return (
+      <section id="home" className="screen home roomy">
+        <div className="home-hero">
+          <p className="eyebrow">Field notebook</p>
+          <h1>Ready for field discovery?</h1>
+        </div>
+        <SaveOffline online={online} copy={copy} />
+        {records && <Overview records={records} unsafe={unsafe} show={show} open={open} />}
+      </section>
+    );
+  }
   return (
     <section id="home" className="screen home">
       <div className="home-hero">

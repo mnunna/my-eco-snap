@@ -61,6 +61,7 @@ Each person uses their own phone, with both iPhone and Android covered:
 | Fix what the team review and outside testers found | Feedback log in [docs/story.md](docs/story.md) | First priority |
 | Observation map inside Saved Records and the Dashboard: online background, pins on a grid offline | [observation-map](openspec/changes/observation-map/proposal.md) | Medium |
 | Clearer layout: searchable Records with a list and a map, a Back up & export screen, Settings, and a shorter path through the form | [clearer-layout](openspec/changes/clearer-layout/proposal.md) | Medium |
+| Layouts for tablets and computers: a menu at the side, an overview on Home, and Records with the list and an observation next to each other | [wide-screens](openspec/changes/wide-screens/proposal.md) | Medium |
 | One Animal template: choosing the type, such as Reptile or Amphibian, changes the questions | [animal-template](openspec/changes/animal-template/proposal.md) | Medium |
 | Forest Disturbance template, after the Animal template. First to move to a later round if time is short | [forest-disturbance](openspec/changes/forest-disturbance/proposal.md) | Low |
 | Species name suggestions, offline | [species-suggestions](openspec/changes/species-suggestions/proposal.md) | Medium |
